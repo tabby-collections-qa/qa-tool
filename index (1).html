@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>QA Guidelines System — Tabby Collections</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f172a;color:#f1f5f9;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#1e293b}
+::-webkit-scrollbar-thumb{background:#334155;border-radius:3px}
+input,select,textarea{outline:none;font-family:inherit}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(0.5)}
+.fade{animation:fadein 0.2s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:32px;height:32px;border:3px solid #334155;border-top-color:#6366f1;border-radius:50%;animation:spin 0.8s linear infinite}
+table{width:100%;border-collapse:collapse}
+th{padding:8px 12px;text-align:left;font-size:11px;color:#64748b;font-weight:600;background:#0f172a}
+td{padding:9px 12px;font-size:12px;border-top:1px solid #1e293b}
+tr:nth-child(even) td{background:#162032}
+.btn{border:none;border-radius:8px;cursor:pointer;font-weight:600;font-family:inherit}
+.btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+.btn-success{background:#166534;color:#86efac}
+.btn-danger{background:#450a0a;color:#fca5a5}
+.btn-ghost{background:transparent;border:1px solid #334155;color:#94a3b8}
+.card{background:#1e293b;border-radius:13px;overflow:hidden;margin-bottom:14px}
+.card-header{padding:13px 18px;border-bottom:1px solid #334155;font-weight:700;font-size:13px}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:600}
+input,select,textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f1f5f9;font-size:14px}
+select option{background:#0f172a}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-card{background:#1e293b;border-radius:11px;padding:14px;display:flex;align-items:center;gap:10px}
+.stat-icon{font-size:24px}
+.stat-val{font-size:22px;font-weight:800;color:#a5b4fc}
+.stat-label{font-size:11px;color:#94a3b8}
+.nav-btn{padding:6px 12px;border-radius:7px;border:none;cursor:pointer;font-weight:600;font-size:11px;color:#94a3b8;background:#334155;transition:all 0.15s}
+.nav-btn.active{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:9px;margin-bottom:3px;cursor:pointer;border:1px solid #1e3a5f;transition:all 0.12s}
+.check-item:hover{opacity:0.85}
+.check-box{width:18px;height:18px;border-radius:4px;border:2px solid #475569;background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:11px;font-weight:700;color:#fff}
+.toast{background:#166534;border:1px solid #22c55e;border-radius:11px;padding:12px 18px;margin-bottom:18px;text-align:center;font-size:14px;font-weight:600;color:#86efac}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#0f172a;border-radius:16px;border:1px solid #334155;width:100%;max-width:700px;max-height:90vh;overflow:auto}
+.modal-header{padding:16px 20px;border-bottom:1px solid #334155;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#0f172a;z-index:10}
+.score-bar-wrap{height:8px;background:#334155;border-radius:4px;overflow:hidden;margin-bottom:8px}
+.filter-bar{display:flex;gap:8px;margin-bottom:18px;align-items:flex-start;flex-wrap:wrap}
+.multiselect-wrap{position:relative;min-width:120px}
+.multiselect-btn{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:7px;border:1px solid #334155;background:#1e293b;color:#94a3b8;cursor:pointer;font-size:12px;white-space:nowrap;width:100%;height:36px;font-family:inherit}
+.multiselect-dropdown{position:absolute;top:calc(100% + 4px);left:0;z-index:300;background:#1e293b;border:1px solid #334155;border-radius:9px;min-width:170px;max-height:220px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.5)}
+.dd-item{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;font-size:12px;color:#94a3b8}
+.dd-item:hover{background:#162032}
+.dd-item.selected{background:#1e3a5f;color:#f1f5f9}
+.dd-check{width:14px;height:14px;border-radius:3px;border:2px solid #475569;background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:9px;font-weight:700}
+.dd-check.on{border-color:#6366f1;background:#6366f1;color:#fff}
+</style>
+</head>
+<body>
+<div id="root"><div style="min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px"><div style="width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:28px">🎯</div><div class="spinner"></div><div style="color:#64748b;font-size:14px">Loading QA System...</div></div></div>
+
+<script>
+const SUPABASE_URL="https://idlgdhtbnojelmobrald.supabase.co";
+const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlkbGdkaHRibm9qZWxtb2JyYWxkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyOTU1OTEsImV4cCI6MjA5Nzg3MTU5MX0.0pxQoLe7CuHOefB6cyycnhMlKz8k1xBopUYxBYEcDig";
+const ADMIN_EMAIL="sara.ayman@tabby.ai";
+
+let sb;
+const {useState,useEffect,useCallback,useRef,createElement:h,Fragment}=React;
+
+// Initialize Supabase
+try {
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+} catch(e) {
+  console.error('Supabase init failed:', e);
+}
+
+// DB helpers
+const db = {
+  async getAllSubmissions(){try{const{data,error}=await sb.from("submissions").select("data").order("created_at",{ascending:false});if(error)throw error;return(data||[]).map(r=>r.data);}catch(e){console.error(e);return[];}},
+  async upsertSubmission(id,v){try{await sb.from("submissions").upsert({id:String(id),data:v,created_at:v.submittedAt||new Date().toISOString()},{onConflict:"id"});}catch(e){console.error(e);}},
+  async getUser(ek){try{const{data}=await sb.from("users").select("data").eq("email_key",ek).maybeSingle();return data?.data||null;}catch{return null;}},
+  async upsertUser(ek,v){try{await sb.from("users").upsert({email_key:ek,data:v,updated_at:new Date().toISOString()},{onConflict:"email_key"});}catch(e){console.error(e);}},
+  async getAllUsers(){try{const{data,error}=await sb.from("users").select("data");if(error)throw error;return(data||[]).map(r=>r.data);}catch{return[];}},
+  async upsertCoaching(key,v){try{await sb.from("coaching").upsert({key,data:v,updated_at:new Date().toISOString()},{onConflict:"key"});}catch(e){console.error(e);}},
+  async getAllCoaching(){try{const{data,error}=await sb.from("coaching").select("data");if(error)throw error;return(data||[]).map(r=>r.data);}catch{return[];}},
+  async upsertCA(id,v){try{await sb.from("corrective_actions").upsert({id,data:v,created_at:v.createdAt||new Date().toISOString()},{onConflict:"id"});}catch(e){console.error(e);}},
+  async deleteCA(id){try{await sb.from("corrective_actions").delete().eq("id",id);}catch(e){console.error(e);}},
+  async getAllCA(){try{const{data,error}=await sb.from("corrective_actions").select("data").order("created_at",{ascending:false});if(error)throw error;return(data||[]).map(r=>r.data);}catch{return[];}},
+  async getSetting(key){try{const{data}=await sb.from("app_settings").select("data").eq("key",key).maybeSingle();return data?.data||null;}catch{return null;}},
+  async setSetting(key,v){try{await sb.from("app_settings").upsert({key,data:v,updated_at:new Date().toISOString()},{onConflict:"key"});}catch(e){console.error(e);}},
+  session:{
+    get(){try{return JSON.parse(localStorage.getItem("qa_v5"))}catch{return null}},
+    set(v){try{localStorage.setItem("qa_v5",JSON.stringify(v))}catch{}},
+    del(){try{localStorage.removeItem("qa_v5")}catch{}}
+  }
+};
+
+const DEFAULT_CRITERIA=[
+  {id:"g1",label:"No immediate attention",failType:"FAIL"},
+  {id:"g2",label:"Side talks at the beginning of the call",failType:"FAIL"},
+  {id:"g3",label:"Did not mention the disclaimer",failType:"MINOR_FAIL"},
+  {id:"g4",label:"Did not introduce self & company properly",deduct:5},
+  {id:"g5",label:"Did not ensure speaking to the right party before releasing info",failType:"FAIL"},
+  {id:"g6",label:"Did not mention due amount / collection charges applied",failType:"MINOR_FAIL_KSA",note:"MINOR FAIL FOR KSA"},
+  {id:"g7",label:"Did not use system information (Broken Promises, Days Overdue, ...)",deduct:5},
+  {id:"g8",label:"No urgency to pay at the same day",deduct:5},
+  {id:"g9",label:"Did not mention the consequences of non-repayment",failType:"FAIL_HIGH",note:"FAIL IN CASE OF HIGH BUCKETS"},
+  {id:"g10",label:"Did not recommend alternative payment solutions",deduct:5},
+  {id:"g11",label:"Provided wrong info",failType:"MINOR_FAIL"},
+  {id:"g12",label:"Unprofessional Attitude (Sarcasm, Rude, Aggressive, Interrupting cst. or Slang)",failType:"FAIL"},
+  {id:"g13",label:"No acknowledgment for customer's emotions",deduct:5},
+  {id:"g14",label:"Did not follow Hold Protocol",deduct:5},
+  {id:"g15",label:"Not focused during the call",failType:"MINOR_FAIL"},
+  {id:"g16",label:"Did not control the call",deduct:5},
+  {id:"g17",label:"Did not ask for required documents (DND & Financial Hardship Cases)",failType:"FAIL"},
+  {id:"g18",label:"Did not verify the required details (Fraud Cases)",failType:"FAIL"},
+  {id:"g19",label:"Did not update the correct call status",failType:"FAIL"},
+  {id:"g20",label:"Did not update the correct sub-status",failType:"MINOR_FAIL"},
+  {id:"g21",label:"Did not update inbound number / Did not choose WhatsApp as sub-status",failType:"FAIL"},
+  {id:"g22",label:"Did not update the promise details correctly",failType:"MINOR_FAIL"},
+  {id:"g23",label:"Did not take action as promised",failType:"FAIL"},
+];
+
+const WEEKS=Array.from({length:52},(_,i)=>String(i+1));
+function genMonths(){const opts=[];const start=new Date(2023,0,1),now=new Date();const end=new Date(now.getFullYear(),now.getMonth(),1),cur=new Date(start);while(cur<=end){const mo=cur.toLocaleString("en-US",{month:"short"}),yr=String(cur.getFullYear()).slice(2);opts.push(`${mo}'${yr}`);cur.setMonth(cur.getMonth()+1);}return opts.reverse();}
+const MONTHS=genMonths();
+function parseMonthYear(s){if(!s)return null;const m={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};const[mo,yr]=s.split("'");return{month:m[mo],year:2000+parseInt(yr,10)};}
+function calcScore(checked,portfolio,CRITERIA){let score=100,minorFails=0,hardFail=false;checked.forEach(id=>{const c=CRITERIA.find(x=>x.id===id);if(!c)return;if(c.failType==="FAIL"||c.failType==="FAIL_HIGH")hardFail=true;else if(c.failType==="MINOR_FAIL")minorFails++;else if(c.failType==="MINOR_FAIL_KSA"){if(portfolio==="KSA")minorFails++;else score-=5;}else score-=(c.deduct||0);});if(hardFail)return{score:0,outcome:"Fail"};if(minorFails>=2)return{score:0,outcome:"Fail"};if(minorFails===1)return{score:Math.min(50,score),outcome:"Minor Fail"};return{score:Math.max(0,score),outcome:score<=0?"Fail":"Pass"};}
+function autoComment(checked,CRITERIA){return checked.map(id=>{const c=CRITERIA.find(x=>x.id===id);return c?`• ${c.label}`:""}).filter(Boolean).join("\n");}
+const scoreColor=s=>s>=85?"#22c55e":s>=50?"#f59e0b":"#ef4444";
+const outcomeColor=o=>o==="Pass"?"#22c55e":o==="Minor Fail"?"#f59e0b":"#ef4444";
+function applyFilters(subs,f){return subs.filter(s=>{if(f.periods?.length&&!f.periods.includes(s.monthYear))return false;if(f.weeks?.length&&!f.weeks.includes(s.weekNumber))return false;if(f.portfolios?.length&&!f.portfolios.includes(s.portfolio))return false;if(f.callTypes?.length&&!f.callTypes.includes(s.callType))return false;if(f.agents?.length&&!f.agents.includes(s.agentName))return false;if(f.callId&&!String(s.callId||"").toLowerCase().includes(f.callId.toLowerCase()))return false;return true;});}
+function weekHasSC(calls){return calls.some(c=>c.callType==="Special Checks"&&(c.checked||[]).includes("g19"));}
+function applyScRule(avg){return avg>50?50:0;}
+
+// Excel export
+function toExcel(sheets){
+  const esc=v=>String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"&#10;");
+  const th=(bg,bd)=>`background:${bg};color:#fff;font-weight:bold;padding:6px 10px;border:1px solid ${bd};`;
+  const td=i=>`padding:5px 10px;border:1px solid #cbd5e1;background:${i%2===0?"#f8fafc":"#fff"};vertical-align:top;`;
+  let body="";
+  sheets.forEach(({name,bg="#4f46e5",bd="#6366f1",headers,rows})=>{body+=`<h3 style="font-family:sans-serif;margin-top:20px">${esc(name)}</h3><table><thead><tr>${headers.map(hh=>`<th style="${th(bg,bd)}">${esc(hh)}</th>`).join("")}</tr></thead><tbody>${rows.map((r,i)=>`<tr>${r.map(v=>`<td style="${td(i)}">${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;});
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>${body}</body></html>`;
+  const blob=new Blob([html],{type:"application/vnd.ms-excel;charset=utf-8"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="QA_Export.xls";document.body.appendChild(a);a.click();setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},200);
+}
+
+// ── MultiSelect Component ─────────────────────────────────────
+function MultiSelect({label,options,selected,onChange}){
+  const[open,setOpen]=useState(false);const ref=useRef(null);
+  useEffect(()=>{const h=e=>{if(ref.current&&!ref.current.contains(e.target))setOpen(false)};document.addEventListener("mousedown",h);return()=>document.removeEventListener("mousedown",h)},[]);
+  const all=selected.length===0;
+  const txt=all?`All ${label}`:selected.length===1?selected[0]:`${selected.length} ${label}`;
+  const toggle=v=>onChange(selected.includes(v)?selected.filter(x=>x!==v):[...selected,v]);
+  return h("div",{className:"multiselect-wrap",ref},
+    h("button",{className:"multiselect-btn",onClick:()=>setOpen(o=>!o),style:{color:all?"#64748b":"#f1f5f9",borderColor:open?"#6366f1":"#334155"}},
+      h("span",{style:{flex:1,textAlign:"left"}},txt),
+      h("span",{style:{fontSize:10,color:"#64748b"}},open?"▲":"▼")
+    ),
+    open&&h("div",{className:"multiselect-dropdown"},
+      h("div",{className:`dd-item${all?" selected":""}`,onClick:()=>{onChange([]);setOpen(false);}},
+        h("span",{className:`dd-check${all?" on":""}`},all?"✓":""),
+        h("span",{style:{fontWeight:600,color:all?"#a5b4fc":"#94a3b8"}},`All ${label}`)
+      ),
+      options.map(o=>{const chk=selected.includes(o);return h("div",{key:o,className:`dd-item${chk?" selected":""}`,onClick:()=>toggle(o)},
+        h("span",{className:`dd-check${chk?" on":""}`},chk?"✓":""),
+        o
+      );})
+    )
+  );
+}
+
+// ── Login Screen ──────────────────────────────────────────────
+function LoginScreen({onLogin}){
+  const[email,setEmail]=useState("");const[name,setName]=useState("");const[step,setStep]=useState("login");const[loading,setLoading]=useState(false);const[err,setErr]=useState("");
+  async function signIn(){
+    if(!email.trim())return setErr("Please enter your email.");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))return setErr("Invalid email format.");
+    setLoading(true);setErr("");
+    const ek=email.trim().replace(/[@.]/g,"-");
+    if(email.trim()===ADMIN_EMAIL){
+      await db.upsertUser(ek,{email:email.trim(),name:"Sara Ayman",status:"approved",isAdmin:true,requestedAt:new Date().toISOString()});
+      const s={email:email.trim(),name:"Sara Ayman",isAdmin:true};db.session.set(s);onLogin(s);return;
+    }
+    const user=await db.getUser(ek);setLoading(false);
+    if(!user)setStep("request");
+    else if(user.status==="approved"){const s={email:email.trim(),name:user.name,isAdmin:!!user.isAdmin};db.session.set(s);onLogin(s);}
+    else if(user.status==="pending")setStep("pending");
+    else setStep("rejected");
+  }
+  async function requestAccess(){
+    if(!name.trim())return setErr("Please enter your full name.");
+    setLoading(true);setErr("");
+    await db.upsertUser(email.trim().replace(/[@.]/g,"-"),{email:email.trim(),name:name.trim(),status:"pending",requestedAt:new Date().toISOString()});
+    setLoading(false);setStep("pending");
+  }
+  const inp={width:"100%",padding:"10px",borderRadius:8,border:"1px solid #334155",background:"#0f172a",color:"#f1f5f9",fontSize:14,marginBottom:12};
+  return h("div",{style:{minHeight:"100vh",background:"#0f172a",display:"flex",alignItems:"center",justifyContent:"center",padding:20}},
+    h("div",{style:{width:"100%",maxWidth:400}},
+      h("div",{style:{textAlign:"center",marginBottom:28}},
+        h("div",{style:{width:64,height:64,borderRadius:16,background:"linear-gradient(135deg,#6366f1,#8b5cf6)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:30,margin:"0 auto 14px"}},"🎯"),
+        h("div",{style:{fontSize:22,fontWeight:800,color:"#f1f5f9"}},"QA Guidelines System"),
+        h("div",{style:{fontSize:12,color:"#64748b",marginTop:4}},"Tabby Collections  🟢 Live")
+      ),
+      h("div",{style:{background:"#1e293b",borderRadius:16,padding:24}},
+        step==="login"&&h(Fragment,null,
+          h("div",{style:{fontSize:15,fontWeight:700,color:"#a5b4fc",marginBottom:14}},"Sign In"),
+          h("div",{style:{fontSize:12,color:"#94a3b8",marginBottom:4}},"Work Email"),
+          h("input",{value:email,onChange:e=>{setEmail(e.target.value);setErr("");},placeholder:"you@tabby.ai",onKeyDown:e=>e.key==="Enter"&&signIn(),style:inp}),
+          err&&h("div",{style:{background:"#450a0a",border:"1px solid #ef4444",borderRadius:7,padding:"7px 11px",fontSize:12,color:"#fca5a5",marginBottom:10}},err),
+          h("button",{onClick:signIn,disabled:loading,className:"btn btn-primary",style:{width:"100%",padding:"11px",fontSize:14,borderRadius:9}},loading?"Checking...":"Continue →")
+        ),
+        step==="request"&&h(Fragment,null,
+          h("div",{style:{fontSize:15,fontWeight:700,color:"#a5b4fc",marginBottom:4}},"Request Access"),
+          h("div",{style:{fontSize:12,color:"#64748b",marginBottom:14}},"Your email is not registered yet."),
+          h("div",{style:{fontSize:12,color:"#94a3b8",marginBottom:4}},"Full Name"),
+          h("input",{value:name,onChange:e=>{setName(e.target.value);setErr("");},placeholder:"e.g. Ahmed Mostafa",style:inp}),
+          h("div",{style:{marginBottom:12,background:"#0f172a",borderRadius:7,padding:"8px 11px",fontSize:12,color:"#94a3b8"}},"As: ",h("span",{style:{color:"#a5b4fc"}},email)),
+          err&&h("div",{style:{background:"#450a0a",border:"1px solid #ef4444",borderRadius:7,padding:"7px 11px",fontSize:12,color:"#fca5a5",marginBottom:10}},err),
+          h("button",{onClick:requestAccess,disabled:loading,className:"btn btn-primary",style:{width:"100%",padding:"11px",fontSize:14,borderRadius:9,marginBottom:8}},loading?"Sending...":"Send Request"),
+          h("button",{onClick:()=>{setStep("login");setErr("");},className:"btn btn-ghost",style:{width:"100%",padding:"8px",fontSize:13,borderRadius:9}},"← Back")
+        ),
+        step==="pending"&&h("div",{style:{textAlign:"center",padding:"10px 0"}},
+          h("div",{style:{fontSize:36,marginBottom:12}},"⏳"),
+          h("div",{style:{fontWeight:700,fontSize:15,color:"#f59e0b",marginBottom:8}},"Access Pending"),
+          h("div",{style:{fontSize:13,color:"#94a3b8",marginBottom:16}},"Your request was submitted. Ask your admin to approve it."),
+          h("button",{onClick:()=>setStep("login"),className:"btn btn-ghost",style:{padding:"8px 20px",fontSize:13,borderRadius:8}},"← Back")
+        ),
+        step==="rejected"&&h("div",{style:{textAlign:"center",padding:"10px 0"}},
+          h("div",{style:{fontSize:36,marginBottom:12}},"🚫"),
+          h("div",{style:{fontWeight:700,fontSize:15,color:"#ef4444",marginBottom:8}},"Access Not Approved"),
+          h("div",{style:{fontSize:13,color:"#94a3b8"}},"Please contact your manager.")
+        )
+      )
+    )
+  );
+}
+
+// ── Score Tab ─────────────────────────────────────────────────
+function ScoreTab({session,CRITERIA,onSubmitted}){
+  const emptyF=()=>({agentName:"",portfolio:"",callId:"",bucket:"",callType:"",weekNumber:"",monthYear:"",checked:[],comments:"",callOutcome:"",complaintLink:"",autoEdited:false});
+  const[form,setForm]=useState(emptyF());const[submitting,setSubmitting]=useState(false);const[submitted,setSubmitted]=useState(false);
+  const{score,outcome}=calcScore(form.checked,form.portfolio,CRITERIA);
+  const sColor=scoreColor(score);const oColor=outcomeColor(outcome);
+  function toggleCheck(id){setForm(f=>{const nc=f.checked.includes(id)?f.checked.filter(x=>x!==id):[...f.checked,id];return{...f,checked:nc,comments:f.autoEdited?f.comments:autoComment(nc,CRITERIA),autoEdited:f.autoEdited};});}
+  async function submit(){
+    const req=["agentName","portfolio","callId","bucket","callType","weekNumber","monthYear","callOutcome"];
+    for(const k of req)if(!form[k]){alert("Please fill all required fields (marked with *).");return;}
+    setSubmitting(true);
+    const entry={...form,reviewerEmail:session.email,reviewerName:session.name,score,outcome,submittedAt:new Date().toISOString(),id:Date.now(),amendments:[]};
+    await db.upsertSubmission(entry.id,entry);
+    setSubmitting(false);setSubmitted(true);onSubmitted(entry);
+    setTimeout(()=>{setSubmitted(false);setForm(emptyF());},2500);
+  }
+  const sel=(val,onChange,options,placeholder)=>h("select",{value:val,onChange:e=>onChange(e.target.value),style:{marginBottom:0}},h("option",{value:""},placeholder),...options.map(o=>h("option",{key:o,value:o},o)));
+  const label=(txt,required)=>h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:4}},txt,required&&h("span",{style:{color:"#ef4444"}}," *"));
+  const showSC=form.callType==="Special Checks"&&form.checked.includes("g19");
+  const GROUPS=[
+    {label:"🔴 FAIL — Drops score to 0",color:"#ef4444",bg:"#450a0a",border:"#7f1d1d",items:CRITERIA.filter(c=>c.failType==="FAIL"||c.failType==="FAIL_HIGH")},
+    {label:"🟡 MINOR FAIL — Caps at 50 (×2 = Fail)",color:"#f59e0b",bg:"#451a03",border:"#78350f",items:CRITERIA.filter(c=>c.failType==="MINOR_FAIL"||c.failType==="MINOR_FAIL_KSA")},
+    {label:"🔵 Point Deductions (−5 pts each)",color:"#60a5fa",bg:"#1e3a5f",border:"#1e3a5f",items:CRITERIA.filter(c=>!c.failType)},
+  ];
+  return h("div",{style:{maxWidth:760,margin:"0 auto",padding:"22px 18px"}},
+    submitted&&h("div",{className:"toast"},"✅ Score submitted and saved to shared database!"),
+    h("div",{style:{background:"#1e293b",borderRadius:11,padding:"10px 14px",marginBottom:14,display:"flex",alignItems:"center",gap:10,border:"1px solid #334155"}},
+      h("div",{style:{width:28,height:28,borderRadius:"50%",background:"linear-gradient(135deg,#6366f1,#8b5cf6)",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700,fontSize:11,color:"#fff"}},session.name?.charAt(0)?.toUpperCase()),
+      h("span",{style:{fontSize:12}},"Reviewing as ",h("strong",{style:{color:"#a5b4fc"}},session.name)),
+      h("span",{style:{fontSize:11,color:"#22c55e",marginLeft:"auto"}},"🟢 Live shared data")
+    ),
+    h("div",{className:"card"},
+      h("div",{className:"card-header",style:{color:"#a5b4fc"}},"📌 Call Information"),
+      h("div",{style:{padding:18}},
+        h("div",{className:"grid2",style:{gap:12}},
+          h("div",null,label("Agent Name",true),h("input",{value:form.agentName,onChange:e=>setForm(f=>({...f,agentName:e.target.value})),placeholder:"Agent full name"})),
+          h("div",null,label("Portfolio",true),sel(form.portfolio,v=>setForm(f=>({...f,portfolio:v})),["UAE","KSA","KWT"],"Select portfolio...")),
+          h("div",null,label("Call ID",true),h("input",{value:form.callId,onChange:e=>setForm(f=>({...f,callId:e.target.value})),placeholder:"Call ID"})),
+          h("div",null,label("Bucket",true),sel(form.bucket,v=>setForm(f=>({...f,bucket:v})),["Bucket 1","Bucket 2","Bucket 3","Bucket 4"],"Select bucket...")),
+          h("div",null,label("Call Type",true),sel(form.callType,v=>setForm(f=>({...f,callType:v})),["Normal Call","Inbound Call","Special Checks","WhatsApp","Valid Complaint"],"Select type...")),
+          h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}},
+            h("div",null,label("Week",true),sel(form.weekNumber,v=>setForm(f=>({...f,weekNumber:v})),WEEKS,"Week...")),
+            h("div",null,label("Period",true),sel(form.monthYear,v=>setForm(f=>({...f,monthYear:v})),MONTHS,"Mon'YY"))
+          )
+        ),
+        form.callType==="Valid Complaint"&&h("div",{style:{marginTop:12}},
+          label("Complaint Link"),
+          h("input",{value:form.complaintLink||"",onChange:e=>setForm(f=>({...f,complaintLink:e.target.value})),placeholder:"https://...",style:{borderColor:"#f472b655"}})
+        )
+      )
+    ),
+    showSC&&h("div",{style:{background:"#451a03",border:"1px solid #f59e0b",borderRadius:10,padding:"11px 14px",marginBottom:14}},
+      h("div",{style:{fontWeight:700,color:"#fcd34d",fontSize:13,marginBottom:4}},"⚡ Special Checks — SC Rule Active"),
+      h("div",{style:{fontSize:12,color:"#fde68a"}},"Weekly avg > 50 → capped at 50 · Weekly avg ≤ 50 → 0")
+    ),
+    h("div",{style:{background:"#1e293b",borderRadius:13,padding:16,marginBottom:14,display:"flex",alignItems:"center",gap:16}},
+      h("div",{style:{textAlign:"center",minWidth:70}},
+        h("div",{style:{fontSize:42,fontWeight:800,color:sColor,lineHeight:1}},score),
+        h("div",{style:{fontSize:11,color:"#94a3b8"}},"/100")
+      ),
+      h("div",{style:{flex:1}},
+        h("div",{className:"score-bar-wrap"},h("div",{style:{height:"100%",width:`${score}%`,background:sColor,borderRadius:4,transition:"width 0.3s"}})),
+        h("span",{style:{padding:"4px 12px",borderRadius:20,fontWeight:700,fontSize:12,background:oColor+"22",color:oColor,border:`1px solid ${oColor}`}},outcome),
+        form.checked.length>0&&h("span",{style:{fontSize:11,color:"#94a3b8",marginLeft:10}},form.checked.length," violation",form.checked.length>1?"s":"")
+      ),
+      form.checked.length>0&&h("button",{onClick:()=>setForm(f=>({...f,checked:[],comments:"",autoEdited:false})),className:"btn btn-ghost",style:{padding:"4px 10px",fontSize:11,borderRadius:6}},"Clear all")
+    ),
+    h("div",{className:"card"},
+      h("div",{className:"card-header",style:{color:"#a5b4fc"}},"⚠️ QA Guidelines"),
+      h("div",{style:{padding:"4px 18px 10px",fontSize:11,color:"#64748b"}},"Leave unchecked = correct ✅   |   Check = violation found"),
+      h("div",{style:{padding:"0 18px 18px"}},
+        ...GROUPS.map(g=>h("div",{key:g.label,style:{marginBottom:18}},
+          h("div",{style:{fontSize:11,fontWeight:700,color:g.color,marginBottom:8,padding:"3px 10px",background:g.bg,borderRadius:5,display:"inline-block"}},g.label),
+          ...g.items.map(c=>{
+            const chk=form.checked.includes(c.id);
+            return h("div",{key:c.id,className:"check-item",onClick:()=>toggleCheck(c.id),style:{background:chk?g.bg:"transparent",borderColor:chk?g.color+"66":"#1e3a5f"}},
+              h("div",{className:"check-box",style:{borderColor:chk?g.color:"#475569",background:chk?g.color:"transparent"}},chk?"✓":""),
+              h("span",{style:{flex:1,fontSize:13,color:chk?"#f1f5f9":"#94a3b8"}},c.label,c.note&&h("span",{style:{marginLeft:6,fontSize:10,color:g.color}},`(${c.note})`)),
+              h("span",{style:{fontSize:11,fontWeight:700,color:g.color,flexShrink:0}},
+                c.failType==="FAIL"||c.failType==="FAIL_HIGH"?"−100":c.failType==="MINOR_FAIL"||c.failType==="MINOR_FAIL_KSA"?"−50":`−${c.deduct||5}`)
+            );
+          })
+        ))
+      )
+    ),
+    h("div",{className:"card"},
+      h("div",{style:{padding:18}},
+        h("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:6}},
+          h("div",{style:{fontSize:11,color:"#94a3b8"}},"QA Comments (auto-filled from violations)"),
+          form.autoEdited&&h("button",{onClick:()=>setForm(f=>({...f,comments:autoComment(f.checked,CRITERIA),autoEdited:false})),style:{fontSize:10,padding:"2px 8px",borderRadius:5,border:"1px solid #334155",background:"transparent",color:"#94a3b8",cursor:"pointer"}},"↺ Reset")
+        ),
+        h("textarea",{value:form.comments,onChange:e=>setForm(f=>({...f,comments:e.target.value,autoEdited:true})),rows:4,placeholder:"Auto-filled when you check violations...",style:{resize:"vertical",marginBottom:12}}),
+        h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:8}},"Call Outcome *"),
+        h("div",{style:{display:"flex",gap:8}},
+          ["Pass","Minor Fail","Fail"].map(o=>h("button",{key:o,onClick:()=>setForm(f=>({...f,callOutcome:o})),style:{flex:1,padding:"9px",borderRadius:8,border:`2px solid ${form.callOutcome===o?outcomeColor(o):"#334155"}`,background:form.callOutcome===o?outcomeColor(o)+"22":"#0f172a",color:form.callOutcome===o?outcomeColor(o):"#64748b",cursor:"pointer",fontWeight:700,fontSize:12}},o))
+        )
+      )
+    ),
+    h("button",{onClick:submit,disabled:submitting,className:"btn btn-primary",style:{width:"100%",padding:"14px",fontSize:15,borderRadius:11,opacity:submitting?0.6:1}},submitting?"Saving to database...":"✅ Submit Score")
+  );
+}
+
+// ── Dashboard Tab ─────────────────────────────────────────────
+function DashboardTab({submissions,loading,onRefresh,setAmendTarget,setHistTarget}){
+  const emptyF=()=>({periods:[],weeks:[],portfolios:[],callTypes:[],agents:[],callId:""});
+  const[filters,setFilters]=useState(emptyF());const[preview,setPreview]=useState(null);
+  const filtered=applyFilters(submissions,filters);
+  const agentMap={};filtered.forEach(s=>{if(!agentMap[s.agentName])agentMap[s.agentName]={scores:[],calls:[],portfolio:s.portfolio};agentMap[s.agentName].scores.push(Number(s.score));agentMap[s.agentName].calls.push(s);});
+  const agents=Object.entries(agentMap).map(([name,d])=>({name,portfolio:d.portfolio,avg:Math.round(d.scores.reduce((a,b)=>a+b,0)/d.scores.length),count:d.scores.length,calls:d.calls})).sort((a,b)=>b.avg-a.avg);
+  const overallAvg=filtered.length?Math.round(filtered.reduce((a,b)=>a+Number(b.score),0)/filtered.length):null;
+  const callTypeBg={"Normal Call":["#334155","#475569"],"Inbound Call":["#1d4ed8","#3b82f6"],"Special Checks":["#5b21b6","#7c3aed"],"WhatsApp":["#166534","#22c55e"],"Valid Complaint":["#9d174d","#ec4899"]};
+  const callTypeColor={"Normal Call":"#94a3b8","Inbound Call":"#60a5fa","Special Checks":"#a78bfa","WhatsApp":"#4ade80","Valid Complaint":"#f472b6"};
+  const CALL_TYPES=["Normal Call","Inbound Call","Special Checks","WhatsApp","Valid Complaint"];
+  function exportExcel(){
+    const hdr=["Agent","Portfolio","Call ID","Week","Period","Bucket","Score","Outcome","Violations","QA Comments","Reviewer","Submitted At"];
+    const sheets=[];
+    CALL_TYPES.forEach(ct=>{const ctc=filtered.filter(c=>c.callType===ct);if(!ctc.length)return;const[bg,bd]=callTypeBg[ct]||["#4f46e5","#6366f1"];sheets.push({name:ct,bg,bd,headers:hdr,rows:ctc.map(c=>[c.agentName||"",c.portfolio||"",c.callId||"",c.weekNumber||"",c.monthYear||"",c.bucket||"",String(c.score||0),c.outcome||"",String(c.checked?.length||0),c.comments||"",c.reviewerName||"",c.submittedAt?new Date(c.submittedAt).toLocaleString():""])});});
+    const ah=["Agent","Portfolio","Calls","Avg Score","Pass Rate"];
+    sheets.push({name:"Agent Averages",bg:"#065f46",bd:"#059669",headers:ah,rows:agents.map(a=>{const p=a.calls.filter(c=>c.outcome==="Pass").length;return[a.name,a.portfolio,String(a.count),String(a.avg),`${Math.round(p/a.count*100)}%`];})});
+    toExcel(sheets);
+  }
+  const allPeriods=[...new Set(submissions.map(s=>s.monthYear).filter(Boolean))].sort((a,b)=>{const pa=parseMonthYear(a),pb=parseMonthYear(b);if(!pa||!pb)return 0;return(pb.year*12+pb.month)-(pa.year*12+pa.month)});
+  const allWeeks=[...new Set(submissions.map(s=>s.weekNumber).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
+  const allAgents=[...new Set(submissions.map(s=>s.agentName).filter(Boolean))].sort();
+  const hasActive=filters.periods.length||filters.weeks.length||filters.portfolios.length||filters.callTypes.length||filters.agents.length||filters.callId;
+  return h("div",{style:{maxWidth:980,margin:"0 auto",padding:"22px 18px"}},
+    h("div",{className:"filter-bar"},
+      h(MultiSelect,{label:"Periods",options:allPeriods,selected:filters.periods,onChange:v=>setFilters(f=>({...f,periods:v}))}),
+      h(MultiSelect,{label:"Weeks",options:allWeeks,selected:filters.weeks,onChange:v=>setFilters(f=>({...f,weeks:v}))}),
+      h(MultiSelect,{label:"Portfolios",options:["UAE","KSA","KWT"],selected:filters.portfolios,onChange:v=>setFilters(f=>({...f,portfolios:v}))}),
+      h(MultiSelect,{label:"Call Types",options:CALL_TYPES,selected:filters.callTypes,onChange:v=>setFilters(f=>({...f,callTypes:v}))}),
+      h(MultiSelect,{label:"Agents",options:allAgents,selected:filters.agents,onChange:v=>setFilters(f=>({...f,agents:v}))}),
+      h("input",{value:filters.callId||"",onChange:e=>setFilters(f=>({...f,callId:e.target.value})),placeholder:"🔍 Call ID",style:{height:36,width:130,borderRadius:7,padding:"7px 10px",fontSize:12,marginBottom:0}}),
+      h("button",{onClick:onRefresh,className:"btn btn-ghost",style:{height:36,padding:"7px 12px",fontSize:12}},loading?"⟳":"↻ Refresh"),
+      h("button",{onClick:exportExcel,className:"btn",style:{height:36,padding:"7px 12px",fontSize:12,background:"#166534",color:"#86efac",borderRadius:7}},"📥 Excel"),
+      hasActive&&h("button",{onClick:()=>setFilters(emptyF()),className:"btn btn-ghost",style:{height:36,padding:"7px 12px",fontSize:12,color:"#f59e0b",borderColor:"#f59e0b"}},"✕ Clear"),
+      h("span",{style:{marginLeft:"auto",fontSize:11,color:"#64748b",alignSelf:"center"}},filtered.length," result",filtered.length!==1?"s":"")
+    ),
+    h("div",{style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:18}},
+      [{label:"Calls Reviewed",val:filtered.length,icon:"📞"},{label:"Agents Evaluated",val:agents.length,icon:"👥"},{label:"Overall Avg",val:overallAvg||"—",icon:"📊"}].map(c=>
+        h("div",{key:c.label,className:"stat-card"},h("div",{className:"stat-icon"},c.icon),h("div",null,h("div",{className:"stat-val"},c.val),h("div",{className:"stat-label"},c.label)))
+      )
+    ),
+    h("div",{className:"card"},
+      h("div",{className:"card-header",style:{color:"#a5b4fc"}},"📋 Agent Scores"),
+      agents.length===0?h("div",{style:{padding:36,textAlign:"center",color:"#64748b"}},loading?"Loading...":"No submissions yet."):
+      h("div",{style:{overflowX:"auto"}},
+        h("table",null,
+          h("thead",null,h("tr",null,...["#","Agent","Portfolio","Avg Score","Calls","Pass Rate",""].map(hh=>h("th",{key:hh},hh)))),
+          h("tbody",null,...agents.map((a,i)=>{
+            const p=a.calls.filter(c=>c.outcome==="Pass").length,rate=Math.round(p/a.count*100);
+            return h("tr",{key:a.name,style:{cursor:"pointer"}},
+              h("td",{style:{color:"#64748b"}},i+1),
+              h("td",{style:{fontWeight:600,fontSize:13}},a.name),
+              h("td",{style:{color:"#94a3b8"}},a.portfolio),
+              h("td",null,h("div",{style:{display:"flex",alignItems:"center",gap:8}},
+                h("div",{style:{width:60,height:6,background:"#334155",borderRadius:3,overflow:"hidden"}},h("div",{style:{height:"100%",width:`${a.avg}%`,background:scoreColor(a.avg),borderRadius:3}})),
+                h("span",{style:{fontWeight:700,color:scoreColor(a.avg),fontSize:14}},a.avg)
+              )),
+              h("td",{style:{color:"#94a3b8"}},a.count),
+              h("td",null,h("span",{className:"badge",style:{background:rate>=70?"#14532d":rate>=40?"#451a03":"#450a0a",color:rate>=70?"#86efac":rate>=40?"#fcd34d":"#fca5a5"}},rate+"%")),
+              h("td",null,h("button",{onClick:()=>setPreview(preview===a.name?null:a.name),className:"btn btn-ghost",style:{padding:"3px 10px",fontSize:11,borderRadius:5}},preview===a.name?"▲ Hide":"▼ View"))
+            );
+          }))
+        )
+      )
+    ),
+    preview&&agentMap[preview]&&h("div",null,
+      ...CALL_TYPES.map(ct=>{
+        const ctc=agentMap[preview].calls.filter(c=>c.callType===ct);
+        if(!ctc.length)return null;
+        return h("div",{key:ct,className:"card"},
+          h("div",{className:"card-header",style:{color:callTypeColor[ct]||"#94a3b8"}},`📞 ${preview} — ${ct} (${ctc.length})`),
+          h(CallsTable,{calls:ctc,setAmendTarget,setHistTarget})
+        );
+      })
+    )
+  );
+}
+
+// ── Calls Table ───────────────────────────────────────────────
+function CallsTable({calls,showAgent,setAmendTarget,setHistTarget}){
+  const cols=[...(showAgent?["Agent"]:[]),"Call ID","Week","Period","Bucket","Type","Score","Outcome","Violations","QA Comments","Reviewer","",""];
+  return h("div",{style:{overflowX:"auto"}},
+    h("table",null,
+      h("thead",null,h("tr",null,...cols.map(c=>h("th",{key:c,style:{whiteSpace:"nowrap"}},c)))),
+      h("tbody",null,...calls.map((c,i)=>h("tr",{key:c.id},
+        ...(showAgent?[h("td",{key:"ag",style:{fontWeight:600,color:"#c7d2fe"}},c.agentName)]:[]),
+        h("td",{style:{fontWeight:600}},c.callId),
+        h("td",{style:{color:"#94a3b8"}},c.weekNumber),
+        h("td",{style:{color:"#94a3b8"}},c.monthYear||"—"),
+        h("td",{style:{color:"#94a3b8"}},c.bucket),
+        h("td",{style:{color:c.callType==="Special Checks"?"#a78bfa":c.callType==="Valid Complaint"?"#f472b6":"#94a3b8",fontSize:11}},c.callType),
+        h("td",null,h("span",{style:{fontWeight:700,color:scoreColor(Number(c.score))}},c.score)),
+        h("td",null,h("span",{className:"badge",style:{background:outcomeColor(c.outcome)+"22",color:outcomeColor(c.outcome),border:`1px solid ${outcomeColor(c.outcome)}`}},c.outcome)),
+        h("td",{style:{color:(c.checked?.length||0)>0?"#f59e0b":"#64748b",fontWeight:700}},(c.checked?.length||0)),
+        h("td",{style:{maxWidth:140}},h("div",{style:{maxWidth:130,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",color:"#94a3b8",fontSize:11},title:c.comments||""},c.comments||"—")),
+        h("td",{style:{color:"#94a3b8",fontSize:10}},c.reviewerName||""),
+        h("td",null,(c.amendments||[]).length>0?h("button",{onClick:()=>setHistTarget(c),style:{fontSize:10,padding:"2px 7px",borderRadius:20,border:"1px solid #f59e0b55",background:"#451a03",color:"#fcd34d",cursor:"pointer",fontWeight:600}},(c.amendments||[]).length+"✎"):h("span",{style:{color:"#475569",fontSize:10}},"—")),
+        h("td",null,h("button",{onClick:()=>setAmendTarget(c),style:{fontSize:10,padding:"3px 8px",borderRadius:6,border:"1px solid #6366f155",background:"#1e293b",color:"#a5b4fc",cursor:"pointer",fontWeight:600}},"✏️"))
+      )))
+    )
+  );
+}
+
+// ── Weekly Tab ────────────────────────────────────────────────
+function WeeklyTab({submissions,loading,onRefresh}){
+  const emptyF=()=>({periods:[],weeks:[],portfolios:[],callTypes:[],agents:[],callId:""});
+  const[filters,setFilters]=useState(emptyF());const[expandedAgent,setExpandedAgent]=useState(null);const[expandedWeek,setExpandedWeek]=useState(null);
+  const filtered=applyFilters(submissions,filters);
+  const matrix={};filtered.forEach(s=>{if(!matrix[s.agentName])matrix[s.agentName]={portfolio:s.portfolio,weeks:{}};const wk=`W${s.weekNumber}_${s.monthYear||""}`;if(!matrix[s.agentName].weeks[wk])matrix[s.agentName].weeks[wk]={calls:[],weekNumber:s.weekNumber,monthYear:s.monthYear||""};matrix[s.agentName].weeks[wk].calls.push(s);});
+  const agentRows=Object.entries(matrix).map(([name,data])=>{
+    const we=Object.entries(data.weeks).map(([wk,wd])=>{const raw=wd.calls.length?Math.round(wd.calls.reduce((a,b)=>a+Number(b.score),0)/wd.calls.length):null;const hasSC=weekHasSC(wd.calls);const avg=raw!=null&&hasSC?applyScRule(raw):raw;return{wk,weekNumber:wd.weekNumber,monthYear:wd.monthYear,calls:wd.calls,avg,hasSC};}).sort((a,b)=>{const pa=parseMonthYear(a.monthYear),pb=parseMonthYear(b.monthYear);if(pa&&pb){const d=(pb.year*12+pb.month)-(pa.year*12+pa.month);if(d!==0)return d;}return Number(a.weekNumber)-Number(b.weekNumber);});
+    const scores=we.map(w=>w.avg).filter(v=>v!=null);
+    return{name,portfolio:data.portfolio,weekEntries:we,overallAvg:scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):null,totalCalls:filtered.filter(s=>s.agentName===name).length};
+  }).sort((a,b)=>(b.overallAvg||0)-(a.overallAvg||0));
+  const allWeekKeys=[...new Set(agentRows.flatMap(a=>a.weekEntries.map(w=>w.wk)))].sort((a,b)=>{const aw=a.split("_")[0].slice(1),ay=a.split("_").slice(1).join("_"),bw=b.split("_")[0].slice(1),by=b.split("_").slice(1).join("_");const pa=parseMonthYear(ay),pb=parseMonthYear(by);if(pa&&pb){const d=(pb.year*12+pb.month)-(pa.year*12+pa.month);if(d!==0)return d;}return Number(aw)-Number(bw);});
+  const allPeriods=[...new Set(submissions.map(s=>s.monthYear).filter(Boolean))].sort();
+  const allWeeks=[...new Set(submissions.map(s=>s.weekNumber).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
+  const allAgents=[...new Set(submissions.map(s=>s.agentName).filter(Boolean))].sort();
+  const fleetAvg=agentRows.length?Math.round(agentRows.reduce((a,b)=>a+(b.overallAvg||0),0)/agentRows.length):null;
+  return h("div",{style:{maxWidth:1100,margin:"0 auto",padding:"22px 18px"}},
+    h("div",{className:"filter-bar"},
+      h(MultiSelect,{label:"Periods",options:allPeriods,selected:filters.periods,onChange:v=>setFilters(f=>({...f,periods:v}))}),
+      h(MultiSelect,{label:"Weeks",options:allWeeks,selected:filters.weeks,onChange:v=>setFilters(f=>({...f,weeks:v}))}),
+      h(MultiSelect,{label:"Portfolios",options:["UAE","KSA","KWT"],selected:filters.portfolios,onChange:v=>setFilters(f=>({...f,portfolios:v}))}),
+      h(MultiSelect,{label:"Agents",options:allAgents,selected:filters.agents,onChange:v=>setFilters(f=>({...f,agents:v}))}),
+      h("button",{onClick:onRefresh,className:"btn btn-ghost",style:{height:36,padding:"7px 12px",fontSize:12}},loading?"⟳":"↻ Refresh"),
+      h("button",{onClick:()=>{
+        const sh=["Agent","Portfolio","Total Calls","Overall Avg",...allWeekKeys.map(w=>`Avg ${w.replace("_"," ")}`)];
+        const rows=agentRows.map(a=>{const wm={};a.weekEntries.forEach(w=>{wm[w.wk]=w});return[a.name,a.portfolio,String(a.totalCalls),a.overallAvg!=null?String(a.overallAvg):"-",...allWeekKeys.map(wk=>wm[wk]?.avg!=null?String(wm[wk].avg):"-")];});
+        toExcel([{name:"Weekly Summary",bg:"#4338ca",bd:"#6366f1",headers:sh,rows}]);
+      },className:"btn",style:{height:36,padding:"7px 12px",fontSize:12,background:"#166534",color:"#86efac",borderRadius:7}},"📥 Excel"),
+      h("span",{style:{marginLeft:"auto",fontSize:11,color:"#64748b",alignSelf:"center"}},filtered.length," calls")
+    ),
+    h("div",{style:{background:"#1e293b",borderRadius:9,padding:"10px 14px",marginBottom:14,fontSize:12,color:"#fcd34d",border:"1px solid #451a03"}},"⚡ SC Rule: If Special Checks status (g19) is violated, weekly avg > 50 → becomes 50, ≤ 50 → becomes 0. Target: ≥ 85"),
+    h("div",{style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:18}},
+      [{label:"Agents Tracked",val:agentRows.length,icon:"👥"},{label:"Fleet Avg",val:fleetAvg||"—",icon:"📊"},{label:"Agents ≥ 85",val:agentRows.filter(a=>(a.overallAvg||0)>=85).length,icon:"🏆"}].map(c=>
+        h("div",{key:c.label,className:"stat-card"},h("div",{className:"stat-icon"},c.icon),h("div",null,h("div",{className:"stat-val"},c.val),h("div",{className:"stat-label"},c.label)))
+      )
+    ),
+    h("div",{className:"card"},
+      h("div",{className:"card-header",style:{color:"#a5b4fc"}},"📅 Agent Weekly Averages"),
+      agentRows.length===0?h("div",{style:{padding:40,textAlign:"center",color:"#64748b"}},loading?"Loading...":"No data."):
+      h("div",{style:{overflowX:"auto"}},
+        h("table",null,
+          h("thead",null,h("tr",null,
+            h("th",{style:{position:"sticky",left:0,background:"#0f172a",zIndex:2}},"Agent"),
+            h("th",null,"Portfolio"),h("th",null,"Calls"),
+            h("th",{style:{textAlign:"center",background:"#1a1f35",color:"#a5b4fc"}},"Overall"),
+            ...allWeekKeys.map(wk=>h("th",{key:wk,style:{textAlign:"center",whiteSpace:"nowrap"}},wk.replace("_"," "))),
+            h("th",null,"")
+          )),
+          h("tbody",null,...agentRows.map((a,i)=>{
+            const wMap={};a.weekEntries.forEach(w=>{wMap[w.wk]=w});const isExp=expandedAgent===a.name;
+            return h(Fragment,{key:a.name},
+              h("tr",null,
+                h("td",{style:{fontWeight:600,fontSize:13,position:"sticky",left:0,background:i%2===0?"#0f172a":"#162032",zIndex:1}},a.name),
+                h("td",{style:{color:"#94a3b8"}},a.portfolio),
+                h("td",{style:{color:"#64748b"}},a.totalCalls),
+                h("td",{style:{textAlign:"center",background:"#1a1f35"}},a.overallAvg!=null?h("div",{style:{display:"flex",flexDirection:"column",alignItems:"center",gap:2}},h("span",{style:{fontWeight:800,fontSize:16,color:scoreColor(a.overallAvg)}},a.overallAvg),h("div",{style:{width:44,height:4,background:"#334155",borderRadius:2,overflow:"hidden"}},h("div",{style:{height:"100%",width:`${a.overallAvg}%`,background:scoreColor(a.overallAvg),borderRadius:2}}))):h("span",{style:{color:"#475569"}},"—")),
+                ...allWeekKeys.map(wk=>{const w=wMap[wk];if(!w)return h("td",{key:wk,style:{textAlign:"center",color:"#334155"}},"—");const wKey=`${a.name}||${wk}`,wExp=expandedWeek===wKey;return h("td",{key:wk,style:{textAlign:"center"}},h("div",{style:{display:"flex",flexDirection:"column",alignItems:"center",gap:2}},h("div",{style:{display:"flex",alignItems:"center",gap:3}},h("span",{style:{fontWeight:700,fontSize:13,color:scoreColor(w.avg)}},w.avg),w.hasSC&&h("span",{style:{fontSize:9,padding:"1px 4px",borderRadius:8,background:"#451a03",color:"#fcd34d",fontWeight:700}},"⚡SC")),h("button",{onClick:()=>setExpandedWeek(wExp?null:wKey),style:{fontSize:9,padding:"1px 6px",borderRadius:10,border:`1px solid ${wExp?"#6366f1":"#334155"}`,background:wExp?"#1e1b4b":"transparent",color:wExp?"#a5b4fc":"#64748b",cursor:"pointer"}},w.calls.length+"c "+(wExp?"▲":"▼"))));
+                }),
+                h("td",null,h("button",{onClick:()=>setExpandedAgent(isExp?null:a.name),style:{fontSize:10,padding:"3px 9px",borderRadius:6,border:`1px solid ${isExp?"#6366f1":"#334155"}`,background:isExp?"#1e1b4b":"transparent",color:isExp?"#a5b4fc":"#64748b",cursor:"pointer",whiteSpace:"nowrap"}},isExp?"▲ Hide":"▼ All"))
+              )
+            );
+          }))
+        )
+      )
+    ),
+    expandedWeek&&(()=>{const[an,wk]=expandedWeek.split("||"),ar=agentRows.find(a=>a.name===an),we=ar?.weekEntries.find(w=>w.wk===wk);if(!we)return null;return h("div",{className:"card",style:{border:"1px solid #6366f155"}},h("div",{className:"card-header",style:{color:"#a5b4fc",display:"flex",alignItems:"center",gap:10}},`🔍 ${an} — W${we.weekNumber} ${we.monthYear}`,h("button",{onClick:()=>setExpandedWeek(null),style:{marginLeft:"auto",background:"none",border:"none",color:"#64748b",cursor:"pointer",fontSize:16}},"×")),h("div",{style:{overflowX:"auto"}},h("table",null,h("thead",null,h("tr",null,...["Call ID","Bucket","Type","Score","Outcome","Violations","QA Comments","Reviewer"].map(c=>h("th",{key:c},c)))),h("tbody",null,...we.calls.map((c,i)=>h("tr",{key:c.id},h("td",{style:{fontWeight:600}},c.callId),h("td",{style:{color:"#94a3b8"}},c.bucket),h("td",{style:{color:"#94a3b8"}},c.callType),h("td",null,h("span",{style:{fontWeight:700,color:scoreColor(Number(c.score))}},c.score)),h("td",null,h("span",{className:"badge",style:{background:outcomeColor(c.outcome)+"22",color:outcomeColor(c.outcome)}},c.outcome)),h("td",{style:{color:(c.checked?.length||0)>0?"#f59e0b":"#64748b"}},(c.checked?.length||0)),h("td",{style:{color:"#94a3b8",maxWidth:180}},h("div",{style:{maxWidth:170,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},c.comments||"—")),h("td",{style:{color:"#94a3b8"}},c.reviewerName||"—")))))));})(),
+    expandedAgent&&(()=>{const ar=agentRows.find(a=>a.name===expandedAgent);if(!ar)return null;const allCalls=ar.weekEntries.flatMap(w=>w.calls.map(c=>({...c,_w:w.weekNumber,_m:w.monthYear,_wa:w.avg})));return h("div",{className:"card",style:{border:"1px solid #6366f155"}},h("div",{className:"card-header",style:{color:"#a5b4fc",display:"flex",alignItems:"center",gap:10}},`📋 All Calls — ${expandedAgent}`,h("button",{onClick:()=>setExpandedAgent(null),style:{marginLeft:"auto",background:"none",border:"none",color:"#64748b",cursor:"pointer",fontSize:16}},"×")),h("div",{style:{overflowX:"auto"}},h("table",null,h("thead",null,h("tr",null,...["Week","Period","Call ID","Bucket","Type","Score","Outcome","Wk Avg","Violations","QA Comments","Reviewer"].map(c=>h("th",{key:c,style:{whiteSpace:"nowrap"}},c)))),h("tbody",null,...allCalls.map((c,i)=>h("tr",{key:c.id},h("td",{style:{color:"#94a3b8"}},"W"+c._w),h("td",{style:{color:"#94a3b8"}},c._m||"—"),h("td",{style:{fontWeight:600}},c.callId),h("td",{style:{color:"#94a3b8"}},c.bucket),h("td",{style:{color:"#94a3b8",fontSize:11}},c.callType),h("td",null,h("span",{style:{fontWeight:700,color:scoreColor(Number(c.score))}},c.score)),h("td",null,h("span",{className:"badge",style:{background:outcomeColor(c.outcome)+"22",color:outcomeColor(c.outcome)}},c.outcome)),h("td",null,h("span",{style:{fontWeight:700,color:scoreColor(c._wa)}},c._wa)),h("td",{style:{color:(c.checked?.length||0)>0?"#f59e0b":"#64748b"}},(c.checked?.length||0)),h("td",{style:{color:"#94a3b8",maxWidth:180}},h("div",{style:{maxWidth:170,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},c.comments||"—")),h("td",{style:{color:"#94a3b8"}},c.reviewerName||"—")))))));})()
+  );
+}
+
+// ── Monthly Tab ───────────────────────────────────────────────
+function MonthlyTab({submissions,loading,onRefresh}){
+  const emptyF=()=>({periods:[],weeks:[],portfolios:[],callTypes:[],agents:[],callId:""});
+  const[filters,setFilters]=useState(emptyF());
+  const filtered=applyFilters(submissions,filters);
+  const agentMap={};filtered.forEach(s=>{const mo=s.monthYear||"Unknown";if(!agentMap[s.agentName])agentMap[s.agentName]={portfolio:s.portfolio,months:{}};if(!agentMap[s.agentName].months[mo])agentMap[s.agentName].months[mo]={weeks:{}};const wk=s.weekNumber;if(!agentMap[s.agentName].months[mo].weeks[wk])agentMap[s.agentName].months[mo].weeks[wk]={calls:[]};agentMap[s.agentName].months[mo].weeks[wk].calls.push(s);});
+  const allMonths=[...new Set(filtered.map(s=>s.monthYear).filter(Boolean))].sort((a,b)=>{const pa=parseMonthYear(a),pb=parseMonthYear(b);if(!pa||!pb)return 0;return(pb.year*12+pb.month)-(pa.year*12+pa.month);});
+  const agentRows=Object.entries(agentMap).map(([name,data])=>{const ms={};Object.entries(data.months).forEach(([mo,md])=>{const wa=Object.values(md.weeks).map(wd=>{const r=wd.calls.length?Math.round(wd.calls.reduce((a,b)=>a+Number(b.score),0)/wd.calls.length):null;if(r===null)return null;return weekHasSC(wd.calls)?applyScRule(r):r;}).filter(v=>v!=null);ms[mo]=wa.length?Math.round(wa.reduce((a,b)=>a+b,0)/wa.length):null;});const all=Object.values(ms).filter(v=>v!=null);return{name,portfolio:data.portfolio,ms,overallAvg:all.length?Math.round(all.reduce((a,b)=>a+b,0)/all.length):null};}).sort((a,b)=>(b.overallAvg||0)-(a.overallAvg||0));
+  const allPeriods=[...new Set(submissions.map(s=>s.monthYear).filter(Boolean))].sort();
+  const allAgents=[...new Set(submissions.map(s=>s.agentName).filter(Boolean))].sort();
+  return h("div",{style:{maxWidth:1100,margin:"0 auto",padding:"22px 18px"}},
+    h("div",{className:"filter-bar"},
+      h(MultiSelect,{label:"Periods",options:allPeriods,selected:filters.periods,onChange:v=>setFilters(f=>({...f,periods:v}))}),
+      h(MultiSelect,{label:"Portfolios",options:["UAE","KSA","KWT"],selected:filters.portfolios,onChange:v=>setFilters(f=>({...f,portfolios:v}))}),
+      h(MultiSelect,{label:"Agents",options:allAgents,selected:filters.agents,onChange:v=>setFilters(f=>({...f,agents:v}))}),
+      h("button",{onClick:onRefresh,className:"btn btn-ghost",style:{height:36,padding:"7px 12px",fontSize:12}},loading?"⟳":"↻ Refresh"),
+      h("button",{onClick:()=>toExcel([{name:"Monthly",bg:"#0891b2",bd:"#0e7490",headers:["Agent","Portfolio","Overall",...allMonths],rows:agentRows.map(a=>[a.name,a.portfolio,a.overallAvg!=null?String(a.overallAvg):"-",...allMonths.map(m=>a.ms[m]!=null?String(a.ms[m]):"-")])}]),className:"btn",style:{height:36,padding:"7px 12px",fontSize:12,background:"#166534",color:"#86efac",borderRadius:7}},"📥 Excel")
+    ),
+    h("div",{style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:18}},
+      [{label:"Agents",val:agentRows.length,icon:"👥"},{label:"Months",val:allMonths.length,icon:"📅"},{label:"Agents ≥ 85",val:agentRows.filter(a=>(a.overallAvg||0)>=85).length,icon:"🏆"}].map(c=>
+        h("div",{key:c.label,className:"stat-card"},h("div",{className:"stat-icon"},c.icon),h("div",null,h("div",{className:"stat-val",style:{color:"#67e8f9"}},c.val),h("div",{className:"stat-label"},c.label)))
+      )
+    ),
+    h("div",{className:"card"},
+      h("div",{className:"card-header",style:{color:"#67e8f9"}},"📅 Monthly Scores"),
+      agentRows.length===0?h("div",{style:{padding:40,textAlign:"center",color:"#64748b"}},loading?"Loading...":"No data."):
+      h("div",{style:{overflowX:"auto"}},h("table",null,
+        h("thead",null,h("tr",null,
+          h("th",{style:{position:"sticky",left:0,background:"#0f172a",zIndex:2}},"Agent"),
+          h("th",null,"Portfolio"),
+          h("th",{style:{textAlign:"center",background:"#0c1a2e",color:"#67e8f9"}},"Overall"),
+          ...allMonths.map(m=>h("th",{key:m,style:{textAlign:"center",whiteSpace:"nowrap"}},m))
+        )),
+        h("tbody",null,...agentRows.map((a,i)=>h("tr",{key:a.name},
+          h("td",{style:{fontWeight:600,fontSize:13,position:"sticky",left:0,background:i%2===0?"#0f172a":"#162032",zIndex:1}},a.name),
+          h("td",{style:{color:"#94a3b8"}},a.portfolio),
+          h("td",{style:{textAlign:"center",background:"#0c1a2e"}},a.overallAvg!=null?h("span",{style:{fontWeight:800,fontSize:16,color:scoreColor(a.overallAvg)}},a.overallAvg):h("span",{style:{color:"#475569"}},"—")),
+          ...allMonths.map(m=>{const sc=a.ms[m];return h("td",{key:m,style:{textAlign:"center"}},sc!=null?h("span",{style:{fontWeight:700,fontSize:14,color:scoreColor(sc)}},sc):h("span",{style:{color:"#334155"}},"—"));})
+        )))
+      ))
+    )
+  );
+}
+
+// ── Mistakes Tab ──────────────────────────────────────────────
+function MistakesTab({submissions,loading,onRefresh,CRITERIA}){
+  const emptyF=()=>({periods:[],weeks:[],portfolios:[],callTypes:[],agents:[],callId:""});
+  const[filters,setFilters]=useState(emptyF());
+  const filtered=applyFilters(submissions,filters);
+  const cnt={};CRITERIA.forEach(c=>{cnt[c.id]=0;});filtered.forEach(s=>{(s.checked||[]).forEach(id=>{if(cnt[id]!==undefined)cnt[id]++;});});
+  const total=filtered.length;
+  const sorted=CRITERIA.map(c=>({...c,count:cnt[c.id]||0,pct:total?Math.round((cnt[c.id]||0)/total*100):0})).sort((a,b)=>b.count-a.count).filter(c=>c.count>0);
+  const mx=sorted[0]?.count||1;
+  const getG=c=>{if(c.failType==="FAIL"||c.failType==="FAIL_HIGH")return{color:"#ef4444",bg:"#450a0a",label:"FAIL"};if(c.failType==="MINOR_FAIL"||c.failType==="MINOR_FAIL_KSA")return{color:"#f59e0b",bg:"#451a03",label:"MINOR FAIL"};return{color:"#60a5fa",bg:"#1e3a5f",label:"-5 pts"};};
+  const fc=sorted.filter(c=>c.failType==="FAIL"||c.failType==="FAIL_HIGH").reduce((a,c)=>a+c.count,0);
+  const mc=sorted.filter(c=>c.failType==="MINOR_FAIL"||c.failType==="MINOR_FAIL_KSA").reduce((a,c)=>a+c.count,0);
+  const dc=sorted.filter(c=>!c.failType).reduce((a,c)=>a+c.count,0);
+  const allPeriods=[...new Set(submissions.map(s=>s.monthYear).filter(Boolean))].sort();
+  const allWeeks=[...new Set(submissions.map(s=>s.weekNumber).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
+  const allAgents=[...new Set(submissions.map(s=>s.agentName).filter(Boolean))].sort();
+  return h("div",{style:{maxWidth:1000,margin:"0 auto",padding:"22px 18px"}},
+    h("div",{className:"filter-bar"},
+      h(MultiSelect,{label:"Periods",options:allPeriods,selected:filters.periods,onChange:v=>setFilters(f=>({...f,periods:v}))}),
+      h(MultiSelect,{label:"Weeks",options:allWeeks,selected:filters.weeks,onChange:v=>setFilters(f=>({...f,weeks:v}))}),
+      h(MultiSelect,{label:"Portfolios",options:["UAE","KSA","KWT"],selected:filters.portfolios,onChange:v=>setFilters(f=>({...f,portfolios:v}))}),
+      h(MultiSelect,{label:"Agents",options:allAgents,selected:filters.agents,onChange:v=>setFilters(f=>({...f,agents:v}))}),
+      h("button",{onClick:onRefresh,className:"btn btn-ghost",style:{height:36,padding:"7px 12px",fontSize:12}},loading?"⟳":"↻ Refresh"),
+      h("button",{onClick:()=>toExcel([{name:"Mistakes",bg:"#4f46e5",bd:"#6366f1",headers:["Rank","ID","Criterion","Type","Count","% of Calls"],rows:sorted.map((c,i)=>[String(i+1),c.id,c.label,c.failType||"Deduction",String(c.count),`${c.pct}%`])}]),className:"btn",style:{height:36,padding:"7px 12px",fontSize:12,background:"#166534",color:"#86efac",borderRadius:7}},"📥 Excel")
+    ),
+    h("div",{style:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12,marginBottom:18}},
+      [{label:"Total",val:fc+mc+dc,icon:"⚠️",col:"#a5b4fc"},{label:"FAILs",val:fc,icon:"🔴",col:"#ef4444"},{label:"Minor Fails",val:mc,icon:"🟡",col:"#f59e0b"},{label:"Deductions",val:dc,icon:"🔵",col:"#60a5fa"}].map(c=>
+        h("div",{key:c.label,className:"stat-card"},h("div",{className:"stat-icon"},c.icon),h("div",null,h("div",{style:{fontSize:20,fontWeight:800,color:c.col}},c.val),h("div",{className:"stat-label"},c.label)))
+      )
+    ),
+    h("div",{className:"card"},
+      h("div",{className:"card-header",style:{color:"#a5b4fc"}},"📋 Violations Ranked"),
+      sorted.length===0?h("div",{style:{padding:40,textAlign:"center",color:"#64748b"}},loading?"Loading...":"No violations found."):
+      h("div",{style:{overflowX:"auto"}},h("table",null,
+        h("thead",null,h("tr",null,...["Rank","Criterion","Type","Count","% of Calls","Bar"].map(c=>h("th",{key:c},c)))),
+        h("tbody",null,...sorted.map((c,i)=>{const g=getG(c);return h("tr",{key:c.id},
+          h("td",{style:{color:"#64748b",fontWeight:700}},"#"+(i+1)),
+          h("td",{style:{maxWidth:320}},h("span",{style:{fontSize:10,color:"#64748b",marginRight:5}},c.id),c.label),
+          h("td",null,h("span",{className:"badge",style:{background:g.bg,color:g.color}},g.label)),
+          h("td",{style:{fontWeight:700,color:g.color,fontSize:14}},c.count),
+          h("td",{style:{color:"#94a3b8"}},c.pct+"%"),
+          h("td",{style:{minWidth:120}},h("div",{style:{height:7,background:"#334155",borderRadius:4,overflow:"hidden"}},h("div",{style:{height:"100%",width:`${(c.count/mx)*100}%`,background:g.color,borderRadius:4}})))
+        );}))
+      ))
+    )
+  );
+}
+
+// ── Complaints Tab ────────────────────────────────────────────
+function ComplaintsTab({submissions,loading,onRefresh,setAmendTarget,setHistTarget}){
+  const emptyF=()=>({periods:[],weeks:[],portfolios:[],callTypes:[],agents:[],callId:""});
+  const[filters,setFilters]=useState(emptyF());
+  const base=submissions.filter(s=>s.callType==="Valid Complaint");
+  const filtered=applyFilters(base,{...filters,callTypes:[]});
+  const byAgent={};filtered.forEach(c=>{if(!byAgent[c.agentName])byAgent[c.agentName]=0;byAgent[c.agentName]++;});
+  const allPeriods=[...new Set(base.map(s=>s.monthYear).filter(Boolean))].sort();
+  const allAgents=[...new Set(base.map(s=>s.agentName).filter(Boolean))].sort();
+  return h("div",{style:{maxWidth:1000,margin:"0 auto",padding:"22px 18px"}},
+    h("div",{className:"filter-bar"},
+      h(MultiSelect,{label:"Periods",options:allPeriods,selected:filters.periods,onChange:v=>setFilters(f=>({...f,periods:v}))}),
+      h(MultiSelect,{label:"Portfolios",options:["UAE","KSA","KWT"],selected:filters.portfolios,onChange:v=>setFilters(f=>({...f,portfolios:v}))}),
+      h(MultiSelect,{label:"Agents",options:allAgents,selected:filters.agents,onChange:v=>setFilters(f=>({...f,agents:v}))}),
+      h("button",{onClick:onRefresh,className:"btn btn-ghost",style:{height:36,padding:"7px 12px",fontSize:12}},loading?"⟳":"↻ Refresh"),
+      h("button",{onClick:()=>toExcel([{name:"Complaints",bg:"#9d174d",bd:"#ec4899",headers:["Agent","Portfolio","Call ID","Week","Period","Bucket","Score","Outcome","Violations","QA Comments","Reviewer","Submitted At"],rows:filtered.map(c=>[c.agentName||"",c.portfolio||"",c.callId||"",c.weekNumber||"",c.monthYear||"",c.bucket||"",String(c.score||0),c.outcome||"",String(c.checked?.length||0),c.comments||"",c.reviewerName||"",c.submittedAt?new Date(c.submittedAt).toLocaleString():""])}]),className:"btn",style:{height:36,padding:"7px 12px",fontSize:12,background:"#166534",color:"#86efac",borderRadius:7}},"📥 Excel")
+    ),
+    h("div",{style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:18}},
+      [{label:"Total Complaints",val:filtered.length,icon:"📋"},{label:"Agents Involved",val:Object.keys(byAgent).length,icon:"👥"},{label:"Avg Score",val:filtered.length?Math.round(filtered.reduce((a,b)=>a+Number(b.score),0)/filtered.length):"—",icon:"📊"}].map(c=>
+        h("div",{key:c.label,className:"stat-card"},h("div",{className:"stat-icon"},c.icon),h("div",null,h("div",{style:{fontSize:22,fontWeight:800,color:"#f472b6"}},c.val),h("div",{className:"stat-label"},c.label)))
+      )
+    ),
+    h("div",{className:"card"},
+      h("div",{className:"card-header",style:{color:"#f472b6"}},"📋 Valid Complaint Calls"),
+      filtered.length===0?h("div",{style:{padding:40,textAlign:"center",color:"#64748b"}},loading?"Loading...":"No valid complaints logged yet."):
+      h(CallsTable,{calls:filtered,showAgent:true,setAmendTarget,setHistTarget})
+    )
+  );
+}
+
+// ── Coaching Tab ──────────────────────────────────────────────
+function CoachingTab({submissions,loading,onRefresh,session,coachingMap,setCoachingMap}){
+  const emptyF=()=>({periods:[],weeks:[],portfolios:[],callTypes:[],agents:[],callId:""});
+  const[filters,setFilters]=useState(emptyF());const[assignModal,setAssignModal]=useState(null);const[assignEmail,setAssignEmail]=useState("");
+  const filtered=applyFilters(submissions,filters);const seen=new Set();const agents=[];
+  filtered.forEach(s=>{if(s.outcome==="Fail"||s.outcome==="Minor Fail"){const k=`${s.agentName}__W${s.weekNumber}_${(s.monthYear||"").replace(/'/g,"")}`.replace(/\s/g,"_");if(!seen.has(k)){seen.add(k);const all=filtered.filter(x=>x.agentName===s.agentName&&x.weekNumber===s.weekNumber&&x.monthYear===s.monthYear);agents.push({agentName:s.agentName,weekNumber:s.weekNumber,monthYear:s.monthYear||"",portfolio:s.portfolio,failCalls:all.filter(x=>x.outcome==="Fail"||x.outcome==="Minor Fail"),cKey:k,coaching:coachingMap[k]||{}});}}});
+  agents.sort((a,b)=>{const pa=parseMonthYear(a.monthYear),pb=parseMonthYear(b.monthYear);if(pa&&pb){const d=(pb.year*12+pb.month)-(pa.year*12+pa.month);if(d!==0)return d;}return Number(b.weekNumber)-Number(a.weekNumber);});
+  async function upd(k,field,val){const ex=coachingMap[k]||{key:k};const upd={...ex,[field]:val};await db.upsertCoaching(k,upd);setCoachingMap(m=>({...m,[k]:upd}));}
+  async function handleAssign(){if(!assignEmail.trim())return alert("Please enter an email.");const cData=coachingMap[assignModal.cKey]||{};const hist=[...(cData.assignHistory||[]),{email:assignEmail.trim(),assignedBy:session.name,assignedAt:new Date().toISOString()}];await upd(assignModal.cKey,"assignedTo",assignEmail.trim());await upd(assignModal.cKey,"assignHistory",hist);setAssignModal(null);setAssignEmail("");}
+  const allPeriods=[...new Set(submissions.map(s=>s.monthYear).filter(Boolean))].sort();
+  const allAgents=[...new Set(submissions.map(s=>s.agentName).filter(Boolean))].sort();
+  return h("div",{style:{maxWidth:1050,margin:"0 auto",padding:"22px 18px"}},
+    assignModal&&h("div",{className:"modal-overlay"},h("div",{style:{background:"#1e293b",borderRadius:14,border:"1px solid #334155",width:"100%",maxWidth:400,padding:22}},
+      h("div",{style:{fontWeight:700,color:"#a5b4fc",fontSize:15,marginBottom:14}},"Assign Coaching — "+assignModal.agentName),
+      h("input",{value:assignEmail,onChange:e=>setAssignEmail(e.target.value),placeholder:"Enter reviewer email...",style:{marginBottom:14}}),
+      h("div",{style:{display:"flex",gap:8}},
+        h("button",{onClick:()=>{setAssignModal(null);setAssignEmail("");},className:"btn btn-ghost",style:{flex:1,padding:"9px",borderRadius:8}},"Cancel"),
+        h("button",{onClick:handleAssign,className:"btn btn-primary",style:{flex:2,padding:"9px",borderRadius:8}},"✅ Assign")
+      )
+    )),
+    h("div",{className:"filter-bar"},
+      h(MultiSelect,{label:"Periods",options:allPeriods,selected:filters.periods,onChange:v=>setFilters(f=>({...f,periods:v}))}),
+      h(MultiSelect,{label:"Portfolios",options:["UAE","KSA","KWT"],selected:filters.portfolios,onChange:v=>setFilters(f=>({...f,portfolios:v}))}),
+      h(MultiSelect,{label:"Agents",options:allAgents,selected:filters.agents,onChange:v=>setFilters(f=>({...f,agents:v}))}),
+      h("button",{onClick:onRefresh,className:"btn btn-ghost",style:{height:36,padding:"7px 12px",fontSize:12}},loading?"⟳":"↻ Refresh"),
+      h("button",{onClick:()=>toExcel([{name:"Coaching",bg:"#1d4ed8",bd:"#3b82f6",headers:["Agent","Portfolio","Week","Period","Fail Calls","Assigned To","Status","Coaching Date","Delivered By"],rows:agents.map(a=>[a.agentName,a.portfolio,String(a.weekNumber),a.monthYear||"",a.failCalls.map(f=>f.outcome).join(", "),a.coaching?.assignedTo||"Unassigned",a.coaching?.delivered?"Delivered":"Pending",a.coaching?.coachingDate||"",a.coaching?.deliveredBy||""])}]),className:"btn",style:{height:36,padding:"7px 12px",fontSize:12,background:"#166534",color:"#86efac",borderRadius:7}},"📥 Excel")
+    ),
+    h("div",{style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:18}},
+      [{label:"Eligible",val:agents.length,icon:"🎓"},{label:"Delivered",val:agents.filter(a=>a.coaching?.delivered).length,icon:"✅"},{label:"Pending",val:agents.filter(a=>!a.coaching?.delivered).length,icon:"⏳"}].map(c=>
+        h("div",{key:c.label,className:"stat-card"},h("div",{className:"stat-icon"},c.icon),h("div",null,h("div",{className:"stat-val"},c.val),h("div",{className:"stat-label"},c.label)))
+      )
+    ),
+    h("div",{className:"card"},
+      h("div",{className:"card-header",style:{color:"#a5b4fc"}},"🎓 Coaching Tracker"),
+      agents.length===0?h("div",{style:{padding:40,textAlign:"center",color:"#64748b"}},"No agents eligible for coaching. 🎉"):
+      h("div",{style:{overflowX:"auto"}},h("table",null,
+        h("thead",null,h("tr",null,...["Agent","Portfolio","Week","Period","Fail Calls","Assigned To","Status","Coaching Date","Delivered By","Actions"].map(c=>h("th",{key:c,style:{whiteSpace:"nowrap"}},c)))),
+        h("tbody",null,...agents.map((a,i)=>{const del=a.coaching?.delivered||false;return h("tr",{key:a.cKey},
+          h("td",{style:{fontWeight:600,fontSize:13}},a.agentName),
+          h("td",{style:{color:"#94a3b8"}},a.portfolio),
+          h("td",{style:{color:"#94a3b8"}},a.weekNumber),
+          h("td",{style:{color:"#94a3b8"}},a.monthYear||"—"),
+          h("td",null,h("div",{style:{display:"flex",gap:4,flexWrap:"wrap"}},a.failCalls.map(fc=>h("span",{key:fc.id,className:"badge",style:{background:outcomeColor(fc.outcome)+"22",color:outcomeColor(fc.outcome)}},fc.outcome)))),
+          h("td",null,h("div",{style:{display:"flex",alignItems:"center",gap:6}},h("span",{style:{fontSize:11,color:a.coaching?.assignedTo?"#a5b4fc":"#475569"}},a.coaching?.assignedTo||"Unassigned"),h("button",{onClick:()=>setAssignModal({cKey:a.cKey,agentName:a.agentName}),style:{fontSize:10,padding:"2px 7px",borderRadius:6,border:"1px solid #334155",background:"#0f172a",color:"#94a3b8",cursor:"pointer"}},"👤"))),
+          h("td",null,h("span",{className:"badge",style:{background:del?"#14532d":"#451a03",color:del?"#86efac":"#fcd34d"}},del?"✅ Delivered":"⏳ Pending")),
+          h("td",null,h("input",{type:"date",value:a.coaching?.coachingDate||"",onChange:e=>upd(a.cKey,"coachingDate",e.target.value),style:{padding:"5px 8px",borderRadius:7,border:"1px solid #334155",background:"#0f172a",color:"#f1f5f9",fontSize:11,width:"auto"}})),
+          h("td",{style:{color:"#94a3b8",fontSize:11}},a.coaching?.deliveredBy||"—"),
+          h("td",null,h("button",{onClick:()=>{upd(a.cKey,"delivered",!del);if(!del)upd(a.cKey,"deliveredBy",session.name);},className:"btn",style:{padding:"5px 12px",borderRadius:7,fontSize:11,background:del?"#450a0a":"#166534",color:del?"#fca5a5":"#86efac"}},del?"↩ Undo":"Mark Delivered"))
+        );}))
+      ))
+    )
+  );
+}
+
+// ── Corrective Actions Tab ────────────────────────────────────
+const CA_ACTIONS=["Coaching Delivered","Action Plan","PIP","Formal Warning","HR Investigation"];
+const aColors={"Coaching Delivered":"#22c55e","Action Plan":"#f59e0b","PIP":"#f97316","Formal Warning":"#ef4444","HR Investigation":"#dc2626"};
+
+function CorrectiveTab({submissions,loading,onRefresh,session,cas,setCas}){
+  const emptyF=()=>({periods:[],weeks:[],portfolios:[],callTypes:[],agents:[],callId:""});
+  const[filters,setFilters]=useState(emptyF());const[showForm,setShowForm]=useState(false);
+  const[form,setForm]=useState({agentName:"",portfolio:"",weekNumber:"",monthYear:"",actionType:"",notes:"",actionDate:""});
+  const filtered=applyFilters(submissions,filters);const allAgents=[...new Set(filtered.map(s=>s.agentName).filter(Boolean))].sort();
+  const fCas=cas.filter(a=>{if(filters.agents.length&&!filters.agents.includes(a.agentName))return false;if(filters.periods.length&&!filters.periods.includes(a.monthYear))return false;if(filters.portfolios.length&&!filters.portfolios.includes(a.portfolio))return false;if(filters.callId&&!String(a.agentName||"").toLowerCase().includes(filters.callId.toLowerCase()))return false;return true;});
+  async function save(){if(!form.agentName||!form.actionType||!form.actionDate)return alert("Please fill Agent, Action Type, and Date.");const entry={...form,id:`ca_${Date.now()}`,createdBy:session.name,createdByEmail:session.email,createdAt:new Date().toISOString()};await db.upsertCA(entry.id,entry);setCas(a=>[entry,...a]);setShowForm(false);setForm({agentName:"",portfolio:"",weekNumber:"",monthYear:"",actionType:"",notes:"",actionDate:""});}
+  async function del(id){if(!confirm("Delete this corrective action?"))return;await db.deleteCA(id);setCas(a=>a.filter(x=>x.id!==id));}
+  const summary={};fCas.forEach(a=>{if(!summary[a.agentName])summary[a.agentName]={portfolio:a.portfolio,actions:{}};CA_ACTIONS.forEach(t=>{if(!summary[a.agentName].actions[t])summary[a.agentName].actions[t]=0;});if(a.actionType)summary[a.agentName].actions[a.actionType]++;});
+  const allPeriods=[...new Set(submissions.map(s=>s.monthYear).filter(Boolean))].sort();
+  const sel=(val,onChange,options,ph)=>h("select",{value:val,onChange:e=>onChange(e.target.value)},h("option",{value:""},ph),...options.map(o=>h("option",{key:o,value:o},o)));
+  return h("div",{style:{maxWidth:1000,margin:"0 auto",padding:"22px 18px"}},
+    h("div",{className:"filter-bar"},
+      h(MultiSelect,{label:"Periods",options:allPeriods,selected:filters.periods,onChange:v=>setFilters(f=>({...f,periods:v}))}),
+      h(MultiSelect,{label:"Portfolios",options:["UAE","KSA","KWT"],selected:filters.portfolios,onChange:v=>setFilters(f=>({...f,portfolios:v}))}),
+      h("input",{value:filters.callId||"",onChange:e=>setFilters(f=>({...f,callId:e.target.value})),placeholder:"🔍 Search agent",style:{height:36,width:130,borderRadius:7,padding:"7px 10px",fontSize:12,marginBottom:0}}),
+      h("button",{onClick:onRefresh,className:"btn btn-ghost",style:{height:36,padding:"7px 12px",fontSize:12}},loading?"⟳":"↻ Refresh"),
+      h("button",{onClick:()=>toExcel([{name:"Corrective Actions",bg:"#b45309",bd:"#d97706",headers:["Agent","Portfolio","Action","Week","Period","Date","Notes","Created By"],rows:fCas.map(a=>[a.agentName||"",a.portfolio||"",a.actionType||"",a.weekNumber||"",a.monthYear||"",a.actionDate||"",a.notes||"",a.createdBy||""])}]),className:"btn",style:{height:36,padding:"7px 12px",fontSize:12,background:"#166534",color:"#86efac",borderRadius:7}},"📥 Excel")
+    ),
+    h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}},
+      h("div",{style:{fontWeight:700,color:"#fbbf24",fontSize:15}},"⚡ Corrective Actions"),
+      h("button",{onClick:()=>setShowForm(v=>!v),className:"btn",style:{padding:"8px 18px",borderRadius:9,fontSize:13,background:"linear-gradient(135deg,#f59e0b,#d97706)",color:"#fff"}},"+ Log Action")
+    ),
+    showForm&&h("div",{className:"card",style:{border:"1px solid #f59e0b55",marginBottom:16}},
+      h("div",{style:{padding:18}},
+        h("div",{style:{fontWeight:700,color:"#fbbf24",fontSize:13,marginBottom:14}},"📝 New Corrective Action"),
+        h("div",{className:"grid2",style:{gap:12,marginBottom:12}},
+          h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:4}},"Agent *"),h("select",{value:form.agentName,onChange:e=>{const p=submissions.find(s=>s.agentName===e.target.value)?.portfolio||form.portfolio;setForm(f=>({...f,agentName:e.target.value,portfolio:p}));}},h("option",{value:""},"Select agent..."),...allAgents.map(a=>h("option",{key:a,value:a},a)))),
+          h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:4}},"Portfolio"),sel(form.portfolio,v=>setForm(f=>({...f,portfolio:v})),["UAE","KSA","KWT"],"Select...")),
+          h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:4}},"Action Type *"),sel(form.actionType,v=>setForm(f=>({...f,actionType:v})),CA_ACTIONS,"Select action...")),
+          h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:4}},"Action Date *"),h("input",{type:"date",value:form.actionDate,onChange:e=>setForm(f=>({...f,actionDate:e.target.value}))})),
+          h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}},
+            h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:4}},"Week"),sel(form.weekNumber,v=>setForm(f=>({...f,weekNumber:v})),WEEKS,"Week...")),
+            h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:4}},"Period"),sel(form.monthYear,v=>setForm(f=>({...f,monthYear:v})),MONTHS,"Mon'YY"))
+          ),
+          h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:4}},"Notes"),h("input",{value:form.notes,onChange:e=>setForm(f=>({...f,notes:e.target.value})),placeholder:"Additional context..."}))
+        ),
+        h("div",{style:{display:"flex",gap:8}},
+          h("button",{onClick:()=>setShowForm(false),className:"btn btn-ghost",style:{flex:1,padding:"9px",borderRadius:8}},"Cancel"),
+          h("button",{onClick:save,className:"btn",style:{flex:2,padding:"9px",borderRadius:8,background:"linear-gradient(135deg,#f59e0b,#d97706)",color:"#fff"}},"💾 Save")
+        )
+      )
+    ),
+    Object.keys(summary).length>0&&h("div",{className:"card",style:{marginBottom:14}},
+      h("div",{style:{padding:16}},
+        h("div",{style:{fontWeight:700,color:"#fbbf24",fontSize:13,marginBottom:12}},"📊 Summary"),
+        h("div",{style:{overflowX:"auto"}},h("table",null,
+          h("thead",null,h("tr",null,h("th",null,"Agent"),...CA_ACTIONS.map(t=>h("th",{key:t,style:{textAlign:"center",color:aColors[t]||"#94a3b8"}},t)))),
+          h("tbody",null,...Object.entries(summary).map(([name,d],i)=>h("tr",{key:name},
+            h("td",{style:{fontWeight:600,fontSize:13}},name),
+            ...CA_ACTIONS.map(t=>h("td",{key:t,style:{textAlign:"center"}},d.actions[t]>0?h("span",{style:{fontWeight:700,color:aColors[t],fontSize:14}},d.actions[t]):h("span",{style:{color:"#334155"}},"—")))
+          )))
+        ))
+      )
+    ),
+    h("div",{className:"card"},
+      h("div",{className:"card-header",style:{color:"#fbbf24"}},"📋 All Corrective Actions"),
+      fCas.length===0?h("div",{style:{padding:40,textAlign:"center",color:"#64748b"}},"No corrective actions logged yet."):
+      h("div",{style:{overflowX:"auto"}},h("table",null,
+        h("thead",null,h("tr",null,...["Agent","Portfolio","Action","Week","Period","Date","Notes","Created By",""].map(c=>h("th",{key:c,style:{whiteSpace:"nowrap"}},c)))),
+        h("tbody",null,...fCas.map((a,i)=>h("tr",{key:a.id},
+          h("td",{style:{fontWeight:600}},a.agentName),
+          h("td",{style:{color:"#94a3b8"}},a.portfolio||"—"),
+          h("td",null,h("span",{className:"badge",style:{background:(aColors[a.actionType]||"#64748b")+"22",color:aColors[a.actionType]||"#94a3b8"}},a.actionType)),
+          h("td",{style:{color:"#94a3b8"}},a.weekNumber||"—"),
+          h("td",{style:{color:"#94a3b8"}},a.monthYear||"—"),
+          h("td",{style:{color:"#94a3b8"}},a.actionDate),
+          h("td",{style:{maxWidth:160}},h("div",{style:{maxWidth:150,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",color:"#94a3b8"},title:a.notes||""},a.notes||"—")),
+          h("td",{style:{color:"#94a3b8",fontSize:11}},a.createdBy),
+          h("td",null,h("button",{onClick:()=>del(a.id),className:"btn btn-danger",style:{padding:"2px 8px",fontSize:10,borderRadius:5}},"🗑"))
+        )))
+      ))
+    )
+  );
+}
+
+// ── Amend Modal ───────────────────────────────────────────────
+function AmendModal({submission,session,onSave,onClose,CRITERIA}){
+  const[form,setForm]=useState({agentName:submission.agentName,portfolio:submission.portfolio,callId:submission.callId,bucket:submission.bucket,callType:submission.callType,weekNumber:submission.weekNumber,monthYear:submission.monthYear||"",checked:[...(submission.checked||[])],comments:submission.comments,callOutcome:submission.callOutcome});
+  const[reason,setReason]=useState("");const[saving,setSaving]=useState(false);
+  const{score,outcome}=calcScore(form.checked,form.portfolio,CRITERIA);
+  function toggleCheck(id){setForm(f=>({...f,checked:f.checked.includes(id)?f.checked.filter(x=>x!==id):[...f.checked,id]}));}
+  async function save(){
+    if(!reason.trim())return alert("Please provide a reason.");
+    setSaving(true);
+    const amendment={amendedAt:new Date().toISOString(),amendedBy:session.name,amendedByEmail:session.email,reason,before:{...submission},after:{...form,score,outcome}};
+    const updated={...submission,...form,score,outcome,amendments:[...(submission.amendments||[]),amendment],lastAmendedAt:amendment.amendedAt,lastAmendedBy:session.name};
+    await db.upsertSubmission(submission.id,updated);setSaving(false);onSave(updated);
+  }
+  const sel=(val,onChange,options,ph)=>h("select",{value:val,onChange:e=>onChange(e.target.value)},h("option",{value:""},ph),...options.map(o=>h("option",{key:o,value:o},o)));
+  const GROUPS=[{label:"FAIL",color:"#ef4444",bg:"#450a0a",items:CRITERIA.filter(c=>c.failType==="FAIL"||c.failType==="FAIL_HIGH")},{label:"MINOR FAIL",color:"#f59e0b",bg:"#451a03",items:CRITERIA.filter(c=>c.failType==="MINOR_FAIL"||c.failType==="MINOR_FAIL_KSA")},{label:"Deductions",color:"#60a5fa",bg:"#1e3a5f",items:CRITERIA.filter(c=>!c.failType)}];
+  return h("div",{className:"modal-overlay"},
+    h("div",{className:"modal"},
+      h("div",{className:"modal-header"},
+        h("div",null,h("div",{style:{fontWeight:700,fontSize:15,color:"#a5b4fc"}},"✏️ Amend Submission"),h("div",{style:{fontSize:11,color:"#64748b",marginTop:2}},"Call: "+submission.callId)),
+        h("button",{onClick:onClose,style:{background:"none",border:"none",color:"#64748b",cursor:"pointer",fontSize:22}},"×")
+      ),
+      h("div",{style:{padding:20}},
+        h("div",{style:{background:"#1e293b",borderRadius:10,padding:14,marginBottom:14,border:"1px solid #f59e0b55"}},
+          h("div",{style:{fontSize:12,color:"#f59e0b",fontWeight:700,marginBottom:6}},"⚠️ Reason for amendment *"),
+          h("textarea",{value:reason,onChange:e=>setReason(e.target.value),rows:2,style:{resize:"vertical"}})
+        ),
+        h("div",{style:{background:"#1e293b",borderRadius:10,padding:14,marginBottom:14}},
+          h("div",{className:"grid2",style:{gap:10}},
+            h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:3}},"Agent"),h("input",{value:form.agentName,onChange:e=>setForm(f=>({...f,agentName:e.target.value}))})),
+            h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:3}},"Portfolio"),sel(form.portfolio,v=>setForm(f=>({...f,portfolio:v})),["UAE","KSA","KWT"],"Select...")),
+            h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:3}},"Call ID"),h("input",{value:form.callId,onChange:e=>setForm(f=>({...f,callId:e.target.value}))})),
+            h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:3}},"Bucket"),sel(form.bucket,v=>setForm(f=>({...f,bucket:v})),["Bucket 1","Bucket 2","Bucket 3","Bucket 4"],"Select...")),
+            h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:3}},"Call Type"),sel(form.callType,v=>setForm(f=>({...f,callType:v})),["Normal Call","Inbound Call","Special Checks","WhatsApp","Valid Complaint"],"Select...")),
+            h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}},
+              h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:3}},"Week"),sel(form.weekNumber,v=>setForm(f=>({...f,weekNumber:v})),WEEKS,"Wk")),
+              h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:3}},"Period"),sel(form.monthYear,v=>setForm(f=>({...f,monthYear:v})),MONTHS,"Mon'YY"))
+            )
+          )
+        ),
+        h("div",{style:{background:"#1e293b",borderRadius:10,padding:14,marginBottom:14,display:"flex",alignItems:"center",gap:14}},
+          h("div",{style:{textAlign:"center",minWidth:60}},h("div",{style:{fontSize:36,fontWeight:800,color:scoreColor(score),lineHeight:1}},score),h("div",{style:{fontSize:10,color:"#94a3b8"}},"/100")),
+          h("div",{style:{flex:1}},h("div",{className:"score-bar-wrap"},h("div",{style:{height:"100%",width:`${score}%`,background:scoreColor(score),borderRadius:4,transition:"width 0.3s"}})),h("span",{style:{padding:"3px 11px",borderRadius:20,fontWeight:700,fontSize:11,background:outcomeColor(outcome)+"22",color:outcomeColor(outcome),border:`1px solid ${outcomeColor(outcome)}`}},outcome),h("span",{style:{fontSize:11,color:"#64748b",marginLeft:10}},"was: "+submission.score+" · "+submission.outcome))
+        ),
+        h("div",{style:{background:"#1e293b",borderRadius:10,padding:14,marginBottom:14}},
+          ...GROUPS.map(g=>h("div",{key:g.label,style:{marginBottom:12}},
+            h("div",{style:{fontSize:11,fontWeight:700,color:g.color,marginBottom:6,padding:"2px 8px",background:g.bg,borderRadius:4,display:"inline-block"}},g.label),
+            ...g.items.map(c=>{const chk=form.checked.includes(c.id);return h("div",{key:c.id,className:"check-item",onClick:()=>toggleCheck(c.id),style:{background:chk?g.bg:"transparent",borderColor:chk?g.color+"66":"#1e3a5f"}},h("div",{className:"check-box",style:{borderColor:chk?g.color:"#475569",background:chk?g.color:"transparent"}},chk?"✓":""),h("span",{style:{flex:1,fontSize:12,color:chk?"#f1f5f9":"#94a3b8"}},c.label));})
+          ))
+        ),
+        h("div",{style:{background:"#1e293b",borderRadius:10,padding:14,marginBottom:14}},
+          h("textarea",{value:form.comments,onChange:e=>setForm(f=>({...f,comments:e.target.value})),rows:3,style:{resize:"vertical",marginBottom:12}}),
+          h("div",{style:{display:"flex",gap:8}},["Pass","Minor Fail","Fail"].map(o=>h("button",{key:o,onClick:()=>setForm(f=>({...f,callOutcome:o})),style:{flex:1,padding:"7px",borderRadius:7,border:`2px solid ${form.callOutcome===o?outcomeColor(o):"#334155"}`,background:form.callOutcome===o?outcomeColor(o)+"22":"#0f172a",color:form.callOutcome===o?outcomeColor(o):"#64748b",cursor:"pointer",fontWeight:700,fontSize:12}},o)))
+        ),
+        h("div",{style:{display:"flex",gap:10}},
+          h("button",{onClick:onClose,className:"btn btn-ghost",style:{flex:1,padding:"11px",borderRadius:9}},"Cancel"),
+          h("button",{onClick:save,disabled:saving,className:"btn",style:{flex:2,padding:"11px",borderRadius:9,background:saving?"#334155":"linear-gradient(135deg,#f59e0b,#d97706)",color:"#fff"}},saving?"Saving...":"💾 Save Amendment")
+        )
+      )
+    )
+  );
+}
+
+// ── Amend History Modal ───────────────────────────────────────
+function HistoryModal({submission,onClose}){
+  const amendments=submission.amendments||[];
+  return h("div",{className:"modal-overlay"},
+    h("div",{className:"modal",style:{maxWidth:660}},
+      h("div",{className:"modal-header"},
+        h("div",null,h("div",{style:{fontWeight:700,fontSize:15,color:"#a5b4fc"}},"📋 Amendment History"),h("div",{style:{fontSize:11,color:"#64748b",marginTop:2}},"Call: "+submission.callId+" · "+amendments.length+" amendment"+(amendments.length!==1?"s":""))),
+        h("button",{onClick:onClose,style:{background:"none",border:"none",color:"#64748b",cursor:"pointer",fontSize:22}},"×")
+      ),
+      h("div",{style:{padding:20}},
+        amendments.length===0?h("div",{style:{textAlign:"center",color:"#64748b",padding:30}},"No amendments yet."):
+        [...amendments].reverse().map((a,i)=>h("div",{key:i,style:{background:"#1e293b",borderRadius:12,padding:16,marginBottom:14,border:"1px solid #334155"}},
+          h("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:10}},
+            h("div",{style:{width:30,height:30,borderRadius:"50%",background:"linear-gradient(135deg,#f59e0b,#d97706)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:700,color:"#fff"}},a.amendedBy?.charAt(0)?.toUpperCase()),
+            h("div",null,h("div",{style:{fontSize:13,fontWeight:700,color:"#f1f5f9"}},a.amendedBy),h("div",{style:{fontSize:11,color:"#64748b"}},new Date(a.amendedAt).toLocaleString()))
+          ),
+          h("div",{style:{background:"#0f172a",borderRadius:8,padding:"8px 12px",marginBottom:10}},h("div",{style:{fontSize:11,color:"#f59e0b",fontWeight:700,marginBottom:3}},"Reason"),h("div",{style:{fontSize:13,color:"#e2e8f0"}},a.reason)),
+          h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}},
+            [["Before",a.before,"#450a0a","#fca5a5"],["After",a.after,"#14532d","#86efac"]].map(([lbl,data,bg,col])=>
+              h("div",{key:lbl,style:{background:bg,borderRadius:8,padding:"10px 12px"}},
+                h("div",{style:{fontSize:11,fontWeight:700,color:col,marginBottom:8}},lbl),
+                ...[["Score",`${data.score}/100`],["Outcome",data.outcome],["Agent",data.agentName]].map(([k,v])=>
+                  h("div",{key:k,style:{display:"flex",justifyContent:"space-between",marginBottom:4}},h("span",{style:{fontSize:11,color:"#94a3b8"}},k),h("span",{style:{fontSize:11,color:"#e2e8f0"}},v))
+                )
+              )
+            )
+          )
+        ))
+      )
+    )
+  );
+}
+
+// ── Admin Tab ─────────────────────────────────────────────────
+function AdminTab({session,users,fetchUsers,CRITERIA,setCriteria}){
+  const[msg,setMsg]=useState("");const[newName,setNewName]=useState("");const[newEmail,setNewEmail]=useState("");const[grantLoading,setGrantLoading]=useState(false);const[grantErr,setGrantErr]=useState("");
+  const pending=users.filter(u=>u.status==="pending");
+  async function approve(email){const key=email.replace(/[@.]/g,"-");const user=await db.getUser(key);if(!user)return;await db.upsertUser(key,{...user,status:"approved"});setMsg("✅ Approved!");fetchUsers();setTimeout(()=>setMsg(""),3000);}
+  async function reject(email){const key=email.replace(/[@.]/g,"-");const user=await db.getUser(key);if(!user)return;await db.upsertUser(key,{...user,status:"rejected"});setMsg("❌ Rejected.");fetchUsers();setTimeout(()=>setMsg(""),3000);}
+  async function toggleAdmin(email,cur){const key=email.replace(/[@.]/g,"-");const user=await db.getUser(key);if(!user)return;await db.upsertUser(key,{...user,isAdmin:!cur});setMsg(!cur?"⭐ Admin granted!":"Admin removed.");fetchUsers();setTimeout(()=>setMsg(""),3000);}
+  async function grantAccess(){if(!newEmail.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail.trim()))return setGrantErr("Valid email required.");if(!newName.trim())return setGrantErr("Name required.");setGrantLoading(true);setGrantErr("");const ek=newEmail.trim().replace(/[@.]/g,"-");const ex=await db.getUser(ek);if(ex&&ex.status==="approved"){setGrantErr("User already has access.");setGrantLoading(false);return;}await db.upsertUser(ek,{email:newEmail.trim(),name:newName.trim(),status:"approved",isAdmin:false,grantedAt:new Date().toISOString()});setGrantLoading(false);setMsg(`✅ Access granted to ${newName.trim()}`);setNewName("");setNewEmail("");fetchUsers();setTimeout(()=>setMsg(""),4000);}
+  const[criteriaOpen,setCriteriaOpen]=useState(false);const[localC,setLocalC]=useState([...CRITERIA]);const[newC,setNewC]=useState({label:"",failType:"",deduct:5});
+  const FO=["FAIL","FAIL_HIGH","MINOR_FAIL","MINOR_FAIL_KSA"];
+  async function saveCriteria(){await db.setSetting("criteria",localC);setCriteria(localC);setCriteriaOpen(false);setMsg("✅ Criteria updated for all users!");setTimeout(()=>setMsg(""),3000);}
+  return h("div",{style:{maxWidth:860,margin:"0 auto",padding:"22px 18px"}},
+    msg&&h("div",{style:{background:"#1e293b",border:"1px solid #334155",borderRadius:9,padding:"9px 14px",marginBottom:14,fontSize:13,color:"#a5b4fc"}},msg),
+    // Criteria Manager
+    h("div",{className:"card"},
+      h("div",{className:"card-header",style:{color:"#a78bfa",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"space-between"},onClick:()=>setCriteriaOpen(o=>!o)},"🛠 Manage QA Criteria",h("span",null,criteriaOpen?"▲":"▼")),
+      criteriaOpen&&h("div",{style:{padding:18}},
+        h("div",{style:{maxHeight:380,overflowY:"auto",marginBottom:14}},
+          localC.map((c,i)=>h("div",{key:c.id,style:{display:"flex",alignItems:"center",gap:8,padding:"7px 10px",borderRadius:8,marginBottom:4,background:"#0f172a",border:"1px solid #334155"}},
+            h("div",{style:{display:"flex",flexDirection:"column",gap:2}},
+              h("button",{onClick:()=>{const a=[...localC];if(i>0){[a[i],a[i-1]]=[a[i-1],a[i]];setLocalC(a);}},style:{background:"none",border:"none",color:i===0?"#334155":"#94a3b8",cursor:i===0?"default":"pointer",fontSize:10}},"▲"),
+              h("button",{onClick:()=>{const a=[...localC];if(i<a.length-1){[a[i],a[i+1]]=[a[i+1],a[i]];setLocalC(a);}},style:{background:"none",border:"none",color:i===localC.length-1?"#334155":"#94a3b8",cursor:i===localC.length-1?"default":"pointer",fontSize:10}},"▼")
+            ),
+            h("input",{value:c.label,onChange:e=>{const a=[...localC];a[i]={...a[i],label:e.target.value};setLocalC(a);},style:{flex:1,fontSize:12,padding:"5px 8px"}}),
+            h("select",{value:c.failType||"",onChange:e=>{const a=[...localC];a[i]={...a[i],failType:e.target.value};if(e.target.value)delete a[i].deduct;else a[i].deduct=5;setLocalC(a);},style:{width:130,fontSize:11,padding:"5px 6px"}},h("option",{value:""},"Deduction"),...FO.map(o=>h("option",{key:o,value:o},o))),
+            !c.failType&&h("input",{type:"number",value:c.deduct||5,onChange:e=>{const a=[...localC];a[i]={...a[i],deduct:Number(e.target.value)};setLocalC(a);},style:{width:50,fontSize:11,padding:"5px 6px"},min:1,max:100}),
+            h("button",{onClick:()=>setLocalC(a=>a.filter((_,j)=>j!==i)),className:"btn btn-danger",style:{padding:"4px 8px",fontSize:11,borderRadius:5}},"✕")
+          ))
+        ),
+        h("div",{style:{background:"#0f172a",borderRadius:10,padding:14,marginBottom:14,border:"1px solid #334155"}},
+          h("div",{style:{fontSize:12,color:"#a78bfa",fontWeight:700,marginBottom:8}},"➕ Add New Criterion"),
+          h("div",{style:{display:"grid",gridTemplateColumns:"1fr auto auto",gap:8,alignItems:"end"}},
+            h("input",{value:newC.label,onChange:e=>setNewC(f=>({...f,label:e.target.value})),placeholder:"Criterion description"}),
+            h("select",{value:newC.failType,onChange:e=>setNewC(f=>({...f,failType:e.target.value})),style:{width:130,fontSize:12}},h("option",{value:""},"Deduction"),...FO.map(o=>h("option",{key:o,value:o},o))),
+            !newC.failType&&h("input",{type:"number",value:newC.deduct,onChange:e=>setNewC(f=>({...f,deduct:e.target.value})),style:{width:55},min:1,max:100})
+          ),
+          h("button",{onClick:()=>{if(!newC.label.trim())return alert("Label required.");const item={id:`g${Date.now()}`,label:newC.label.trim()};if(newC.failType)item.failType=newC.failType;else item.deduct=Number(newC.deduct)||5;setLocalC(a=>[...a,item]);setNewC({label:"",failType:"",deduct:5});},className:"btn",style:{marginTop:10,padding:"7px 18px",borderRadius:8,background:"linear-gradient(135deg,#a78bfa,#8b5cf6)",color:"#fff",fontSize:13}},"+ Add")
+        ),
+        h("div",{style:{display:"flex",gap:8}},
+          h("button",{onClick:()=>{setLocalC([...CRITERIA]);setCriteriaOpen(false);},className:"btn btn-ghost",style:{flex:1,padding:"9px",borderRadius:8}},"Cancel"),
+          h("button",{onClick:saveCriteria,className:"btn btn-primary",style:{flex:2,padding:"9px",borderRadius:8}},"💾 Save Criteria")
+        )
+      )
+    ),
+    // Grant Access
+    h("div",{className:"card"},
+      h("div",{className:"card-header",style:{color:"#a5b4fc"}},"➕ Grant Direct Access"),
+      h("div",{style:{padding:18}},
+        h("div",{className:"grid2",style:{gap:10,marginBottom:12}},
+          h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:4}},"Full Name *"),h("input",{value:newName,onChange:e=>{setNewName(e.target.value);setGrantErr("");},placeholder:"e.g. Ahmed Mostafa"})),
+          h("div",null,h("div",{style:{fontSize:11,color:"#94a3b8",marginBottom:4}},"Work Email *"),h("input",{value:newEmail,onChange:e=>{setNewEmail(e.target.value);setGrantErr("");},placeholder:"ahmed@tabby.ai"}))
+        ),
+        grantErr&&h("div",{style:{background:"#450a0a",border:"1px solid #ef4444",borderRadius:7,padding:"7px 11px",fontSize:12,color:"#fca5a5",marginBottom:10}},grantErr),
+        h("button",{onClick:grantAccess,disabled:grantLoading,className:"btn btn-primary",style:{padding:"9px 22px",borderRadius:9,fontSize:13}},grantLoading?"Granting...":"✅ Grant Access")
+      )
+    ),
+    // Pending requests
+    h("div",{className:"card"},
+      h("div",{className:"card-header",style:{display:"flex",alignItems:"center",gap:10}},
+        h("span",{style:{color:"#a5b4fc"}},"⏳ Pending Requests"),
+        pending.length>0&&h("span",{style:{background:"#ef4444",color:"#fff",fontSize:11,padding:"1px 8px",borderRadius:20,fontWeight:700}},pending.length),
+        h("button",{onClick:fetchUsers,className:"btn btn-ghost",style:{marginLeft:"auto",padding:"4px 10px",fontSize:11,borderRadius:6}},"↻ Refresh")
+      ),
+      pending.length===0?h("div",{style:{padding:24,textAlign:"center",color:"#64748b",fontSize:13}},"No pending requests 🎉"):
+      h("table",null,
+        h("thead",null,h("tr",null,...["Name","Email","Requested","Actions"].map(c=>h("th",{key:c},c)))),
+        h("tbody",null,...pending.map(u=>h("tr",{key:u.email},
+          h("td",{style:{fontWeight:600,fontSize:13}},u.name),
+          h("td",{style:{color:"#a5b4fc"}},u.email),
+          h("td",{style:{color:"#64748b"}},u.requestedAt?new Date(u.requestedAt).toLocaleDateString():"-"),
+          h("td",null,h("div",{style:{display:"flex",gap:8}},
+            h("button",{onClick:()=>approve(u.email),className:"btn btn-success",style:{padding:"5px 14px",borderRadius:7,fontSize:12}},"✅ Approve"),
+            h("button",{onClick:()=>reject(u.email),className:"btn btn-danger",style:{padding:"5px 14px",borderRadius:7,fontSize:12}},"❌ Reject")
+          ))
+        )))
+      )
+    ),
+    // All users
+    h("div",{className:"card"},
+      h("div",{className:"card-header",style:{color:"#a5b4fc"}},"👥 Users & Permissions"),
+      users.filter(u=>u.status!=="pending").length===0?h("div",{style:{padding:24,textAlign:"center",color:"#64748b",fontSize:13}},"No users yet."):
+      h("table",null,
+        h("thead",null,h("tr",null,...["Name","Email","Status","Role","Actions"].map(c=>h("th",{key:c},c)))),
+        h("tbody",null,...users.filter(u=>u.status!=="pending").map(u=>h("tr",{key:u.email},
+          h("td",{style:{fontWeight:600,fontSize:13}},u.name),
+          h("td",{style:{color:"#94a3b8"}},u.email),
+          h("td",null,h("span",{className:"badge",style:{background:u.status==="approved"?"#14532d":"#450a0a",color:u.status==="approved"?"#86efac":"#fca5a5"}},u.status)),
+          h("td",null,h("span",{className:"badge",style:{background:u.isAdmin?"#1e1b4b":"#1e293b",color:u.isAdmin?"#a5b4fc":"#64748b",border:`1px solid ${u.isAdmin?"#6366f1":"#334155"}`}},u.isAdmin?"⭐ Admin":"QA Reviewer")),
+          h("td",null,h("div",{style:{display:"flex",gap:6,flexWrap:"wrap"}},
+            u.status==="approved"&&u.email!==ADMIN_EMAIL&&h("button",{onClick:()=>toggleAdmin(u.email,!!u.isAdmin),className:"btn",style:{padding:"4px 10px",fontSize:11,borderRadius:6,background:u.isAdmin?"#312e81":"#1e1b4b",color:u.isAdmin?"#fca5a5":"#a5b4fc"}},u.isAdmin?"Remove Admin":"⭐ Make Admin"),
+            u.status==="rejected"&&h("button",{onClick:()=>approve(u.email),className:"btn btn-success",style:{padding:"4px 10px",fontSize:11,borderRadius:6}},"Approve"),
+            u.status==="approved"&&u.email!==ADMIN_EMAIL&&h("button",{onClick:()=>reject(u.email),className:"btn btn-danger",style:{padding:"4px 10px",fontSize:11,borderRadius:6}},"Revoke")
+          ))
+        )))
+      )
+    )
+  );
+}
+
+// ── Main App ──────────────────────────────────────────────────
+function App(){
+  const[session,setSession]=useState(null);const[booting,setBooting]=useState(true);const[tab,setTab]=useState("score");
+  const[submissions,setSubmissions]=useState([]);const[coachingMap,setCoachingMap]=useState({});const[cas,setCas]=useState([]);
+  const[CRITERIA,setCriteria]=useState(DEFAULT_CRITERIA);const[users,setUsers]=useState([]);
+  const[dataLoading,setDataLoading]=useState(false);const[amendTarget,setAmendTarget]=useState(null);const[histTarget,setHistTarget]=useState(null);
+
+  useEffect(()=>{const s=db.session.get();if(s)setSession(s);setBooting(false);},[]);
+
+  const fetchSubs=useCallback(async()=>{setDataLoading(true);const items=await db.getAllSubmissions();setSubmissions(items);setDataLoading(false);},[]);
+  const fetchUsers=useCallback(async()=>{const u=await db.getAllUsers();setUsers(u);},[]);
+  const fetchAll=useCallback(async()=>{
+    setDataLoading(true);
+    const[subs,coaching,ca,criteria]=await Promise.all([db.getAllSubmissions(),db.getAllCoaching(),db.getAllCA(),db.getSetting("criteria")]);
+    setSubmissions(subs);
+    const cm={};coaching.forEach(c=>{cm[c.key]=c;});setCoachingMap(cm);
+    setCas(ca);
+    if(criteria&&Array.isArray(criteria))setCriteria(criteria);
+    setDataLoading(false);
+  },[]);
+
+  useEffect(()=>{if(session){fetchAll();if(session.isAdmin)fetchUsers();}},[session]);
+
+  if(booting)return h("div",{style:{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",flexDirection:"column",gap:16,background:"#0f172a"}},h("div",{style:{width:60,height:60,borderRadius:16,background:"linear-gradient(135deg,#6366f1,#8b5cf6)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:28}},"🎯"),h("div",{className:"spinner"}),h("div",{style:{color:"#64748b",fontSize:14}},"Starting up..."));
+  if(!session)return h(LoginScreen,{onLogin:s=>setSession(s)});
+
+  const pendingCount=users.filter(u=>u.status==="pending").length;
+  const TABS=[["score","📋 Score"],["dashboard","📊 Dashboard"],["weekly","📅 Weekly"],["monthly","🗓 Monthly"],["mistakes","🔍 Mistakes"],["coaching","🎓 Coaching"],["corrective","⚡ Corrective"],["complaints","🚨 Complaints"],...(session.isAdmin?[["admin","🔐 Admin"]]:[])]; 
+
+  return h("div",{style:{minHeight:"100vh",background:"#0f172a",color:"#f1f5f9"}},
+    amendTarget&&h(AmendModal,{submission:amendTarget,session,onClose:()=>setAmendTarget(null),CRITERIA,onSave:updated=>{setSubmissions(s=>s.map(x=>x.id===updated.id?updated:x));setAmendTarget(null);}}),
+    histTarget&&h(HistoryModal,{submission:histTarget,onClose:()=>setHistTarget(null)}),
+    h("div",{style:{background:"#1e293b",borderBottom:"1px solid #334155",padding:"10px 20px",display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}},
+      h("div",{style:{width:34,height:34,borderRadius:9,background:"linear-gradient(135deg,#6366f1,#8b5cf6)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}},"🎯"),
+      h("div",{style:{fontWeight:700,fontSize:15}},"QA System ",h("span",{style:{fontSize:11,color:"#22c55e",fontWeight:400}},"● Live")),
+      h("div",{style:{marginLeft:"auto",display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}},
+        ...TABS.map(([t,l])=>h("button",{key:t,onClick:()=>setTab(t),className:`nav-btn${tab===t?" active":""}`,style:{position:"relative"}},l,t==="admin"&&pendingCount>0&&h("span",{style:{position:"absolute",top:-4,right:-4,width:16,height:16,borderRadius:"50%",background:"#ef4444",fontSize:10,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700,color:"#fff"}},pendingCount))),
+        h("div",{style:{display:"flex",alignItems:"center",gap:8,background:"#0f172a",border:"1px solid #334155",borderRadius:8,padding:"5px 10px"}},
+          h("div",{style:{width:24,height:24,borderRadius:"50%",background:"linear-gradient(135deg,#6366f1,#8b5cf6)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,color:"#fff"}},session.name?.charAt(0)?.toUpperCase()),
+          h("div",null,h("div",{style:{fontSize:11,fontWeight:600,lineHeight:1.2}},session.name),h("div",{style:{fontSize:10,color:"#64748b",lineHeight:1.2}},session.isAdmin?"Admin":"QA Reviewer")),
+          h("button",{onClick:()=>{db.session.del();setSession(null);setTab("score");},style:{background:"none",border:"none",color:"#64748b",cursor:"pointer",fontSize:13},title:"Sign out"},"⏏")
+        )
+      )
+    ),
+    tab==="score"&&h(ScoreTab,{session,CRITERIA,onSubmitted:entry=>setSubmissions(s=>[entry,...s])}),
+    tab==="dashboard"&&h(DashboardTab,{submissions,loading:dataLoading,onRefresh:fetchSubs,setAmendTarget,setHistTarget}),
+    tab==="weekly"&&h(WeeklyTab,{submissions,loading:dataLoading,onRefresh:fetchSubs}),
+    tab==="monthly"&&h(MonthlyTab,{submissions,loading:dataLoading,onRefresh:fetchSubs}),
+    tab==="mistakes"&&h(MistakesTab,{submissions,loading:dataLoading,onRefresh:fetchSubs,CRITERIA}),
+    tab==="coaching"&&h(CoachingTab,{submissions,loading:dataLoading,onRefresh:fetchSubs,session,coachingMap,setCoachingMap}),
+    tab==="corrective"&&h(CorrectiveTab,{submissions,loading:dataLoading,onRefresh:fetchSubs,session,cas,setCas}),
+    tab==="complaints"&&h(ComplaintsTab,{submissions,loading:dataLoading,onRefresh:fetchSubs,setAmendTarget,setHistTarget}),
+    tab==="admin"&&session.isAdmin&&h(AdminTab,{session,users,fetchUsers,CRITERIA,setCriteria})
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(h(App,null));
+</script>
+</body>
+</html>
